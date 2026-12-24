@@ -70,6 +70,8 @@
 #define GIMBAL_ECD_MAX_OUT       15000.0f
 #define GIMBAL_ECD_MAX_IOUT      0.0f
 
+#define KALMAN_YAW_Q 0.01f
+#define KALMAN_YAW_R 0.1f
 
 volatile fp32 gimbal_rel_angle_deg = 0.0f;
 
@@ -173,6 +175,8 @@ extern void gimbal_motor_init(gimbal_motor_t *gimbal_motor_init)
 	
 	PID_init(&gimbal_motor_init->gimbal_text_pid, PID_POSITION, GIMBAL_ECD_PID,GIMBAL_ECD_MAX_OUT, GIMBAL_ECD_MAX_IOUT); 
 	
+    Kalman1D_Init(&gimbal_motor_init->yaw_kalman, 0,0,KALMAN_YAW_Q, KALMAN_YAW_R);
+
 	while (gimbal_motor_init->gimbal_yaw_measure->ecd == 0 && wait_ms > 0)
     {
         osDelay(1);
@@ -241,6 +245,8 @@ void gimbal_yaw_control(gimbal_motor_t *gimbal_yaw_control,int i)
 	static fp32    yaw_anchor_rel = 0.0f;   /* 进入静止时的编码器相对角(deg) */
     static uint16_t still_cnt = 0;
 	
+    Kalman1D_Update(&gimbal_yaw_control->yaw_kalman, angle[0]);
+
 	int16_t ch = gimbal_yaw_control->chassis_RC->rc.ch[0];
 
 	if (ch > -YAW_DEADBAND && ch < YAW_DEADBAND && fabsf(gimbal_yaw_control->gimbal_yaw_speed) < 0.02f)
@@ -252,7 +258,7 @@ void gimbal_yaw_control(gimbal_motor_t *gimbal_yaw_control,int i)
         still_cnt = 0;
     }
 	
-	gimbal_yaw_control->gimbal_yaw_angle = angle[0];
+	gimbal_yaw_control->gimbal_yaw_angle = gimbal_yaw_control->yaw_kalman.x;
 	gimbal_yaw_control->gimbal_yaw_speed = gyro[2];
 	gimbal_yaw_control ->gimbal_yaw_ecd = gimbal_yaw_control->gimbal_yaw_measure ->ecd ;
 

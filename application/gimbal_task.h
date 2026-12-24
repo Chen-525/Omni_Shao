@@ -31,6 +31,8 @@
 #include "pid.h"
 #include "remote_control.h"
 #include "chassis_task.h"
+#include "kalman.h"
+
 //pitch speed close-loop PID params, max out and max iout
 //pitch 锟劫度伙拷 PID锟斤拷锟斤拷锟皆硷拷 PID锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷锟斤拷锟?
 #define PITCH_SPEED_PID_KP        2900.0f
@@ -190,8 +192,6 @@ typedef struct
 
 
 
-
-
 typedef struct
 {
     
@@ -223,7 +223,7 @@ typedef struct
     fp32 aimbot_target_yaw;
     fp32 aimbot_target_pitch;
 
-
+Kalman1D_TypeDef yaw_kalman;
 //培训设置：	
 	const volatile RC_ctrl_t *chassis_RC;
 	

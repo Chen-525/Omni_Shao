@@ -41,6 +41,7 @@
 "..\components\algorithm\AHRS.lib"
 "..\components\algorithm\arm_cortexM4lf_math.lib"
 "chassis_task\pid.o"
+"chassis_task\kalman.o"
 "chassis_task\stm32f4xx_hal_can.o"
 "chassis_task\stm32f4xx_hal_rcc.o"
 "chassis_task\stm32f4xx_hal_rcc_ex.o"

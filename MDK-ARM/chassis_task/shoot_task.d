@@ -62,3 +62,4 @@ chassis_task\shoot_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\math.h
 chassis_task\shoot_task.o: ..\application\gimbal_task.h
 chassis_task\shoot_task.o: ..\application\chassis_task.h
 chassis_task\shoot_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
+chassis_task\shoot_task.o: ../components/controller/kalman.h

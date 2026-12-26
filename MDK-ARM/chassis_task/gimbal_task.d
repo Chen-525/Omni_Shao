@@ -60,5 +60,4 @@ chassis_task\gimbal_task.o: ../bsp/boards/bsp_rc.h
 chassis_task\gimbal_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 chassis_task\gimbal_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\math.h
 chassis_task\gimbal_task.o: ..\application\gimbal_task.h
-chassis_task\gimbal_task.o: ..\application\INS_task.h
 chassis_task\gimbal_task.o: ..\application\IMU_HIPNUC.h

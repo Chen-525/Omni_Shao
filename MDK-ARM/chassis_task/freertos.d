@@ -54,7 +54,6 @@ chassis_task\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/even
 chassis_task\freertos.o: ../application/calibrate_task.h
 chassis_task\freertos.o: ../application/struct_typedef.h
 chassis_task\freertos.o: ../application/detect_task.h
-chassis_task\freertos.o: ../application/INS_task.h
 chassis_task\freertos.o: ../application/led_flow_task.h
 chassis_task\freertos.o: ../application/chassis_task.h
 chassis_task\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h

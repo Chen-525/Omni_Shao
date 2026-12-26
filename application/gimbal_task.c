@@ -10,7 +10,9 @@
 
 #define GIMBAL_YAW_ANGLE_KP          100.0f
 #define GIMBAL_YAW_ANGLE_KI          0.0f
-#define GIMBAL_YAW_ANGLE_KD          10.0f
+/* HIPNUC 100Hz 才出新数据, yaw 环按新帧(100Hz)调用 PID_calc,
+   Kd 由 1kHz 时代的 10 换算: 10 / 10 = 1.0 (Ki 若要用需 ×10, 这里为 0) */
+#define GIMBAL_YAW_ANGLE_KD          1.0f
 #define GIMBAL_YAW_ANGLE_MAX_OUT     15000.0f
 #define GIMBAL_YAW_ANGLE_MAX_IOUT    0.0f
                                      
@@ -24,7 +26,7 @@
 
 #define WORLD_FOLLOW_ANGLE_KP        110.22f//尝试让底盘跟快点，再改KP
 #define WORLD_FOLLOW_ANGLE_KI        0.0f
-#define WORLD_FOLLOW_ANGLE_KD        10.0f
+#define WORLD_FOLLOW_ANGLE_KD        1.0f  /* 100Hz 调用: 10/10 */
 #define WORLD_FOLLOW_ANGLE_MAX_OUT   15000.0f
 #define WORLD_FOLLOW_ANGLE_MAX_IOUT  0.0f
                                      
@@ -38,7 +40,7 @@
 
 #define WORLD_SPIN_ANGLE_KP        95.0f
 #define WORLD_SPIN_ANGLE_KI        0.0f
-#define WORLD_SPIN_ANGLE_KD        10.0f
+#define WORLD_SPIN_ANGLE_KD        1.0f  /* 100Hz 调用: 10/10 */
 #define WORLD_SPIN_ANGLE_MAX_OUT   15000.0f
 #define WORLD_SPIN_ANGLE_MAX_IOUT  0.0f
                                    
@@ -56,7 +58,7 @@
 #define GIMBAL_PITCH_ANGLE_MAX_OUT   30000.0f
 #define GIMBAL_PITCH_ANGLE_MAX_IOUT  0.0f
 
-#define GIMBAL_PITCH_SPEED_KP        230.0f
+#define GIMBAL_PITCH_SPEED_KP        130.0f
 #define GIMBAL_PITCH_SPEED_KI        1.0f
 #define GIMBAL_PITCH_SPEED_KD        0.0f
 #define GIMBAL_PITCH_SPEED_MAX_OUT   30000.0f
@@ -82,7 +84,7 @@ volatile fp32 gimbal_rel_angle_deg = 0.0f;
 #define PITCH_UP_ECD  6000
 #define PITCH_DOWN_ECD  6650
 
-#define CONTROL_YAW_LINGMIN    0.0015
+#define CONTROL_YAW_LINGMIN    0.015
 #define CONTROL_PITCH_LINGMIN  0.004
 
 #define YAW_DEADBAND       15
@@ -97,8 +99,6 @@ volatile fp32 gimbal_rel_angle_deg = 0.0f;
 #define YAW_TEXT     3
 
 //积分漂移
-#define YAW_ANCHOR_GAIN   0.5f     /* 1/s，静止锚定增益，先 0.5 */
-#define YAW_ANCHOR_SIGN   1.0f     /* 方向不对时改成 -1.0f */
 
 static uint16_t yaw_last_ecd = 0;
 static fp32 yaw_cont_angle = 0.0f;
@@ -239,21 +239,6 @@ void gimbal_yaw_control(gimbal_motor_t *gimbal_yaw_control,int i)
 	const fp32 *angle = get_IMU_HIPNUC_angle_point();
 	const fp32 *gyro = get_IMU_HIPNUC_gyro_point();
 	
-	static uint8_t yaw_anchor_on  = 0;
-	static fp32    yaw_anchor_rel = 0.0f;   /* 进入静止时的编码器相对角(deg) */
-    static uint16_t still_cnt = 0;
-	
-	int16_t ch = gimbal_yaw_control->chassis_RC->rc.ch[0];
-
-	if (ch > -YAW_DEADBAND && ch < YAW_DEADBAND && fabsf(gimbal_yaw_control->gimbal_yaw_speed) < 0.02f)
-    {
-        if (still_cnt < 60000) still_cnt++;
-    }
-    else
-    {
-        still_cnt = 0;
-    }
-	
 	gimbal_yaw_control->gimbal_yaw_angle = angle[0];
 	gimbal_yaw_control->gimbal_yaw_speed = gyro[2];
 	gimbal_yaw_control ->gimbal_yaw_ecd = gimbal_yaw_control->gimbal_yaw_measure ->ecd ;
@@ -267,66 +252,6 @@ void gimbal_yaw_control(gimbal_motor_t *gimbal_yaw_control,int i)
 	while(gimbal_yaw_control->target_angle >  PAI)  gimbal_yaw_control->target_angle -= 2*PAI;
 	while(gimbal_yaw_control->target_angle < -PAI)  gimbal_yaw_control->target_angle += 2*PAI;
 	
-//****************补充积分漂移的处理*************************//
-	
-	if(i == YAW_FOLLOW && still_cnt > 100)
-	 {
-        if (!yaw_anchor_on)
-        {
-            yaw_anchor_on  = 1;
-            yaw_anchor_rel = gimbal_rel_angle_deg;   /* 记下此刻相对角 */
-        }
-        else
-        {
-            fp32 rel_err = gimbal_wrap_deg(gimbal_rel_angle_deg - yaw_anchor_rel);
-
-            if (fabsf(rel_err) > 10.0f)              /* 被人为/外力大幅转动，重新锚定，避免对拉 */
-            {
-                yaw_anchor_rel = gimbal_rel_angle_deg;
-            }
-            else
-            {
-                gimbal_yaw_control->target_angle -=
-                    YAW_ANCHOR_SIGN * rel_err * 0.0174532925f * YAW_ANCHOR_GAIN * 0.001f * 80.0f;
-
-                while (gimbal_yaw_control->target_angle >  PAI) gimbal_yaw_control->target_angle -= 2*PAI;
-                while (gimbal_yaw_control->target_angle < -PAI) gimbal_yaw_control->target_angle += 2*PAI;
-            }
-        }
-    }
-	if(i == YAW_NORMAL && still_cnt > 100)
-	 {
-        if (!yaw_anchor_on)
-        {
-            yaw_anchor_on  = 1;
-            yaw_anchor_rel = gimbal_rel_angle_deg;   /* 记下此刻相对角 */
-        }
-        else
-        {
-            fp32 rel_err = gimbal_wrap_deg(gimbal_rel_angle_deg - yaw_anchor_rel);
-
-            if (fabsf(rel_err) > 10.0f)              /* 被人为/外力大幅转动，重新锚定，避免对拉 */
-            {
-                yaw_anchor_rel = gimbal_rel_angle_deg;
-            }
-            else
-            {
-                gimbal_yaw_control->target_angle -=
-                    YAW_ANCHOR_SIGN * rel_err * 0.0174532925f * YAW_ANCHOR_GAIN * 0.001f * 2.0f;
-
-                while (gimbal_yaw_control->target_angle >  PAI) gimbal_yaw_control->target_angle -= 2*PAI;
-                while (gimbal_yaw_control->target_angle < -PAI) gimbal_yaw_control->target_angle += 2*PAI;
-            }
-        }
-    }
-		
-    else
-    {
-        yaw_anchor_on = 0;
-    }
-
-//**********************************************************//
-
 	fp32 error_angle = gimbal_yaw_control ->target_angle - gimbal_yaw_control -> gimbal_yaw_angle;
 	if(error_angle > PAI)         error_angle = error_angle - 2*PAI;
 	if(error_angle < -PAI)        error_angle = error_angle + 2*PAI;
@@ -434,7 +359,9 @@ static void gimbal_aimbot_yaw_control(gimbal_motor_t *g)
         0, gimbal_current_limit(g->given_world_follow_current), 0, 0);
 }
 //pitch
-static void gimbal_aimbot_pitch_control(gimbal_motor_t *g)
+/* imu_new=1 时(新的一帧 HIPNUC 100Hz 数据)才用角度重算 target_ecd,
+   内环仍用编码器反馈按 1kHz 运行, 不改 pitch 环的 PID 参数 */
+static void gimbal_aimbot_pitch_control(gimbal_motor_t *g, uint8_t imu_new)
 {
     const fp32 *angle = get_IMU_HIPNUC_angle_point();
     fp32 angle_error;
@@ -443,12 +370,15 @@ static void gimbal_aimbot_pitch_control(gimbal_motor_t *g)
     g->ref_pitch_angle = (fp32)g->gimbal_pitch_measure->ecd;
     g->ref_pitch_speed = (fp32)g->gimbal_pitch_measure->speed_rpm;
 
-    angle_error = g->aimbot_target_pitch - angle[1];
-    target_ecd = g->ref_pitch_angle - angle_error * (8192.0f / (2.0f * PAI));
+    if (imu_new)
+    {
+        angle_error = g->aimbot_target_pitch - angle[1];
+        target_ecd = g->ref_pitch_angle - angle_error * (8192.0f / (2.0f * PAI));
 
-    if (target_ecd > PITCH_DOWN_ECD) target_ecd = PITCH_DOWN_ECD;
-    if (target_ecd < PITCH_UP_ECD)   target_ecd = PITCH_UP_ECD;
-    g->target_ecd = target_ecd;
+        if (target_ecd > PITCH_DOWN_ECD) target_ecd = PITCH_DOWN_ECD;
+        if (target_ecd < PITCH_UP_ECD)   target_ecd = PITCH_UP_ECD;
+        g->target_ecd = target_ecd;
+    }
 
     g->set_pitch_speed =
         PID_calc(&g->gimbal_pitch_angle_pid,
@@ -468,6 +398,8 @@ void gimbal_task(void const *argument)
 {
     static uint8_t aimbot_last_mode = 0;
     static uint8_t vision_feedback_div = 0;
+    const IMU_HIPNUC_data_t *imu = get_IMU_HIPNUC_data_point();
+    uint32_t last_imu_frame_cnt = 0;
     
     (void)argument;
     gimbal_motor_init(&gimbal_motor);
@@ -478,6 +410,15 @@ void gimbal_task(void const *argument)
 		chassis_mode_e mode;
 		uint8_t control_allow;
         uint8_t aimbot_now;
+        uint8_t imu_new = 0;
+
+        /* HIPNUC 100Hz 才更新一次数据: 只有来了新帧才跑 yaw(陀螺仪)闭环,
+           否则同一个数据会被连续算 10 次, D 项在换帧时出尖峰、反馈带宽也上不去 */
+        if (imu->frame_cnt != last_imu_frame_cnt)
+        {
+            last_imu_frame_cnt = imu->frame_cnt;
+            imu_new = 1;
+        }
         
         mode = robot_get_mode(gimbal_motor.chassis_RC);
         control_allow = remote_control_allow();
@@ -524,7 +465,7 @@ void gimbal_task(void const *argument)
                 
                     gimbal_motor_pitch(&gimbal_motor);
                     gimbal_update_relative_angle(&gimbal_motor);			
-                    gimbal_yaw_control(&gimbal_motor,YAW_NORMAL);
+                    if (imu_new) gimbal_yaw_control(&gimbal_motor,YAW_NORMAL);
 				
                     break;
                 
@@ -540,13 +481,13 @@ void gimbal_task(void const *argument)
                 case ROBOT_MODE_FOLLOW://底盘跟随
                     if (aimbot_now)
                     {
-                        gimbal_aimbot_yaw_control(&gimbal_motor);
-                        gimbal_aimbot_pitch_control(&gimbal_motor);
+                        if (imu_new) gimbal_aimbot_yaw_control(&gimbal_motor);
+                        gimbal_aimbot_pitch_control(&gimbal_motor, imu_new);
                     }
                     else
                     {
                         gimbal_motor_pitch(&gimbal_motor);
-                        gimbal_yaw_control(&gimbal_motor,YAW_FOLLOW);
+                        if (imu_new) gimbal_yaw_control(&gimbal_motor,YAW_FOLLOW);
                     }
                     gimbal_update_relative_angle(&gimbal_motor);
                     break;
@@ -555,7 +496,7 @@ void gimbal_task(void const *argument)
                 
                     gimbal_motor_pitch(&gimbal_motor);
                     gimbal_update_relative_angle(&gimbal_motor);
-                    gimbal_yaw_control(&gimbal_motor,YAW_SPIN);
+                    if (imu_new) gimbal_yaw_control(&gimbal_motor,YAW_SPIN);
                     break;
                 
                 default:

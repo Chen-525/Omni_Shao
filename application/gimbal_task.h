@@ -214,7 +214,7 @@ typedef struct
     fp32 raw_cmd_current;
     fp32 current_set;
 	
-	
+	const fp32 *imu_HIPNUC_angle_point;
 	
     int16_t given_current;
     

@@ -29,11 +29,11 @@
 
 #include "calibrate_task.h"
 #include "detect_task.h"
-#include "INS_task.h"
 #include "led_flow_task.h"
 #include "chassis_task.h"
 #include "gimbal_task.h"
 #include "shoot_task.h"
+#include "IMU_HIPNUC.h"
 
 /* USER CODE END Includes */
 
@@ -43,6 +43,7 @@
 osThreadId calibrate_tast_handle;
 osThreadId detect_handle;
 osThreadId imuTaskHandle;
+osThreadId imu_hipnuc_handle;
 osThreadId led_RGB_flow_handle;
 
 osThreadId motor_task_handle;
@@ -151,8 +152,9 @@ void MX_FREERTOS_Init(void) {
     detect_handle = osThreadCreate(osThread(DETECT), NULL);
 
 
-    osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
-    imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);
+    /* BMI088 INS_task 线程已删除, IMU 数据统一由 IMU_HIPNUC 提供 */
+    osThreadDef(imu_hipnuc, IMU_HIPNUC_task, osPriorityNormal, 0, 256);
+    imu_hipnuc_handle = osThreadCreate(osThread(imu_hipnuc), NULL);
 	
 	
 	osThreadDef(motor_task_handle, motor_task, osPriorityRealtime, 0, 1024);

@@ -4,7 +4,7 @@
 #include "remote_control.h"
 #include "math.h"
 #include "gimbal_task.h"
-#include "INS_task.h"
+#include "IMU_HIPNUC.h"
 
 /* ---------------- yaw 正常运动参数 ---------------- */
 
@@ -173,6 +173,8 @@ extern void gimbal_motor_init(gimbal_motor_t *gimbal_motor_init)
 	
 	PID_init(&gimbal_motor_init->gimbal_text_pid, PID_POSITION, GIMBAL_ECD_PID,GIMBAL_ECD_MAX_OUT, GIMBAL_ECD_MAX_IOUT); 
 	
+	gimbal_motor_init->imu_HIPNUC_angle_point = get_IMU_HIPNUC_angle_point();
+	
 	while (gimbal_motor_init->gimbal_yaw_measure->ecd == 0 && wait_ms > 0)
     {
         osDelay(1);
@@ -234,8 +236,8 @@ static void gimbal_update_relative_angle(gimbal_motor_t *m)
 void gimbal_yaw_control(gimbal_motor_t *gimbal_yaw_control,int i)
 {
 	
-	const fp32 *angle = get_INS_angle_point();
-	const fp32 *gyro = get_gyro_data_point();
+	const fp32 *angle = get_IMU_HIPNUC_angle_point();
+	const fp32 *gyro = get_IMU_HIPNUC_gyro_point();
 	
 	static uint8_t yaw_anchor_on  = 0;
 	static fp32    yaw_anchor_rel = 0.0f;   /* 进入静止时的编码器相对角(deg) */
@@ -411,8 +413,8 @@ static uint8_t gimbal_aimbot_requested(const gimbal_motor_t *g,
 //yaw
 static void gimbal_aimbot_yaw_control(gimbal_motor_t *g)
 {
-    const fp32 *angle = get_INS_angle_point();
-    const fp32 *gyro  = get_gyro_data_point();
+    const fp32 *angle = get_IMU_HIPNUC_angle_point();
+    const fp32 *gyro  = get_IMU_HIPNUC_gyro_point();
     fp32 error;
 
     g->gimbal_yaw_angle = angle[0];
@@ -434,7 +436,7 @@ static void gimbal_aimbot_yaw_control(gimbal_motor_t *g)
 //pitch
 static void gimbal_aimbot_pitch_control(gimbal_motor_t *g)
 {
-    const fp32 *angle = get_INS_angle_point();
+    const fp32 *angle = get_IMU_HIPNUC_angle_point();
     fp32 angle_error;
     fp32 target_ecd;
 
@@ -485,7 +487,7 @@ void gimbal_task(void const *argument)
             gimbal_clear_all_pid();
             if (!aimbot_now)
             {
-                gimbal_motor.target_angle = get_INS_angle_point()[0];
+                gimbal_motor.target_angle = get_IMU_HIPNUC_angle_point()[0];
                 gimbal_motor.target_ecd =
                     (fp32)gimbal_motor.gimbal_pitch_measure->ecd;
             }
@@ -563,7 +565,7 @@ void gimbal_task(void const *argument)
         if (++vision_feedback_div >= 40)
         {
             vision_feedback_div = 0;
-            CAN_cmd_vision_quat(get_INS_quat_point());
+            CAN_cmd_vision_quat(get_IMU_HIPNUC_quat_point());
             CAN_cmd_vision_feedback(AIMBOT_BULLET_SPEED_DEFAULT,
                                     gimbal_motor.aimbot_mode, 2, 0.0f);
         }

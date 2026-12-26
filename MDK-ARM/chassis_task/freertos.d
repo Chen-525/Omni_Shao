@@ -65,3 +65,4 @@ chassis_task\freertos.o: ../bsp/boards/bsp_rc.h
 chassis_task\freertos.o: ../application/gimbal_task.h
 chassis_task\freertos.o: ../application/shoot_task.h
 chassis_task\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
+chassis_task\freertos.o: ../application/IMU_HIPNUC.h

@@ -1,4 +1,5 @@
 #include "gimbal_task.h"
+#include "IMU_HIPNUC.h"
 
 gimbal_para_t gimbal_para;
 
@@ -14,29 +15,29 @@ gimbal_para_t gimbal_para;
 #define GIMBAL_YAW_MOTOR_ECD_ANGLE_PID_MAX_OUT	    	5000.0f
 #define GIMBAL_YAW_MOTOR_ECD_ANGLE_PID_MAX_IOUT		0.0f
 
-#define GIMBAL_PITCH_MOTOR_SPEED_PID_KP				5000.0f
+#define GIMBAL_PITCH_MOTOR_SPEED_PID_KP				3000.0f
 #define GIMBAL_PITCH_MOTOR_SPEED_PID_KI				0.0f
 #define GIMBAL_PITCH_MOTOR_SPEED_PID_KD	 	     	0.0f
 #define GIMBAL_PITCH_MOTOR_SPEED_PID_MAX_OUT	    	25000.0f
 #define GIMBAL_PITCH_MOTOR_SPEED_PID_MAX_IOUT		000.0f
 
-#define GIMBAL_PITCH_MOTOR_ANGLE_PID_KP				20.0f
+#define GIMBAL_PITCH_MOTOR_ANGLE_PID_KP				10.0f
 #define GIMBAL_PITCH_MOTOR_ANGLE_PID_KI				0.0f	
 #define GIMBAL_PITCH_MOTOR_ANGLE_PID_KD	 	     	0.0f
 #define GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_OUT	    	5000.0f
 #define GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_IOUT		0.0
 
-#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KP				1500.0f
+#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KP				4500.0f
 #define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KI				0.0f
-#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KD	 	     	0.0f
-#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_MAX_OUT	    	25000.0f
+#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KD	 	     	20.0f
+#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_MAX_OUT	    	17000.0f
 #define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_MAX_IOUT			0.0f
 
 #define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KP				20.0f
 #define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KI				0.0f
 #define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KD	 	     	0.0f
-#define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_OUT	    	500.0f
-#define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_IOUT		200.0f
+#define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_OUT	    	200.0f
+#define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_IOUT		0.0f
 
 
 static void gimbal_init(gimbal_para_t *gimbal_init_point);
@@ -97,7 +98,7 @@ void gimbal_init(gimbal_para_t *gimbal_init_point)
 	fp32 gimbal_yaw_motor_imu_speed_kp_ki_kd[3] = {GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KP, GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KI, GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KD};
 
     gimbal_init_point->gimbal_remote_point = get_remote_control_point();
-    gimbal_init_point->gimbal_ins_angle_point = get_INS_angle_point();
+    gimbal_init_point->gimbal_ins_angle_point = get_IMU_HIPNUC_angle_point();
 
     gimbal_init_point->gimbal_yaw_motor.gimbal_motor_point = get_gimbal_motor_measure_point(0);
 	gimbal_init_point->gimbal_pitch_motor.gimbal_motor_point = get_gimbal_motor_measure_point(1);

@@ -29,11 +29,12 @@
 
 #include "calibrate_task.h"
 #include "detect_task.h"
-#include "INS_task.h"
 #include "led_flow_task.h"
 #include "chassis_task.h"
 #include "gimbal_task.h"
 #include "shoot_task.h"
+#include "IMU_HIPNUC.h"
+#include "vofa.h"
 
 /* USER CODE END Includes */
 
@@ -43,11 +44,13 @@
 osThreadId calibrate_tast_handle;
 osThreadId detect_handle;
 osThreadId imuTaskHandle;
+osThreadId imu_hipnuc_handle;
 osThreadId led_RGB_flow_handle;
 
 osThreadId motor_task_handle;
 osThreadId gimbal_task_handle;
 osThreadId shoot_task_handle;
+osThreadId vofa_handle;
 
 
 
@@ -151,11 +154,13 @@ void MX_FREERTOS_Init(void) {
     detect_handle = osThreadCreate(osThread(DETECT), NULL);
 
 
-    osThreadDef(imuTask, INS_task, osPriorityRealtime, 0, 1024);
-    imuTaskHandle = osThreadCreate(osThread(imuTask), NULL);
+    /* BMI088 INS_task 线程已删除, IMU 数据统一由 IMU_HIPNUC 提供
+       (接收/解析在软串口中断里完成, 该任务只占位) */
+    osThreadDef(imu_hipnuc, IMU_HIPNUC_task, osPriorityNormal, 0, 128);
+    imu_hipnuc_handle = osThreadCreate(osThread(imu_hipnuc), NULL);
 	
 	
-	osThreadDef(motor_task_handle, motor_task, osPriorityRealtime, 0, 1024);
+	osThreadDef(motor_task_handle, chassis_task, osPriorityRealtime, 0, 1024);
     imuTaskHandle = osThreadCreate(osThread(motor_task_handle), NULL);
 	
 	osThreadDef(gimbal_task_handle, gimbal_task, osPriorityRealtime, 0, 1024);
@@ -171,6 +176,8 @@ void MX_FREERTOS_Init(void) {
 
 
 
+    osThreadDef(vofa, vofa_task, osPriorityLow, 0, 256);
+    vofa_handle = osThreadCreate(osThread(vofa), NULL);
   /* USER CODE END RTOS_THREADS */
 
 }

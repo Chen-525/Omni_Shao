@@ -44,15 +44,18 @@ void chassis_task(void const *argument)
 		chassis_control_loop(&chassis_move);
 
 		if(chassis_move.chassis_mode != CHASSIS_NO_MOVE)
+		{
 		CAN_cmd_chassis_motor(chassis_move.motor_chassis[0].give_current,
 													chassis_move.motor_chassis[1].give_current,
 													chassis_move.motor_chassis[2].give_current,
 													chassis_move.motor_chassis[3].give_current);
-		else
+		}
+			
+			else
 		CAN_cmd_chassis_motor(0,
-							  0,
-							  0,
-							  0);
+													0,
+													0,
+													0);
 		vTaskDelay(1);
 	}
 	
@@ -108,7 +111,7 @@ static void chassis_move_normal(chassis_move_t *chassis_move_normal)
 {
 	
 	chassis_move_normal->vx = (fp32)chassis_move_normal->chassis_RC->rc.ch[2] / 660.0f * CHASSIS_SPEED_MAX;
-	chassis_move_normal->vy = (fp32)chassis_move_normal->chassis_RC->rc.ch[3] / 660.0f * CHASSIS_SPEED_MAX;
+	chassis_move_normal->vy = -(fp32)chassis_move_normal->chassis_RC->rc.ch[3] / 660.0f * CHASSIS_SPEED_MAX;
 //	chassis_move_normal->wz = (fp32)chassis_move_normal->chassis_RC->rc.ch[0] / 660.0f * CHASSIS_TURNING_RATE_MAX;
 	chassis_move_normal->wz = 0;
 }
@@ -133,14 +136,14 @@ void chassis_set_mode_no_move(chassis_move_t *chassis_set_mode_no_move_point)
 void chassis_set_mode_follow_yaw(chassis_move_t *chassis_set_mode_follow_yaw_point)
 {
 	chassis_set_mode_follow_yaw_point->vx = (fp32)chassis_set_mode_follow_yaw_point->chassis_RC->rc.ch[2] / 660.0f * CHASSIS_SPEED_MAX;
-	chassis_set_mode_follow_yaw_point->vy = (fp32)chassis_set_mode_follow_yaw_point->chassis_RC->rc.ch[3] / 660.0f * CHASSIS_SPEED_MAX;
+	chassis_set_mode_follow_yaw_point->vy = -(fp32)chassis_set_mode_follow_yaw_point->chassis_RC->rc.ch[3] / 660.0f * CHASSIS_SPEED_MAX;
 	chassis_set_mode_follow_yaw_point->wz = PID_calc(&chassis_set_mode_follow_yaw_point->chassis_follow_yaw_pid, get_gimbal_yaw_err_angle(), 0);
 }
 
 void chassis_set_mode_spin(chassis_move_t *chassis_set_mode_spin_point)
 {
 	chassis_set_mode_spin_point->vx = (fp32)chassis_set_mode_spin_point->chassis_RC->rc.ch[2] / 660.0f * CHASSIS_SPEED_MAX;
-	chassis_set_mode_spin_point->vy = (fp32)chassis_set_mode_spin_point->chassis_RC->rc.ch[3] / 660.0f * CHASSIS_SPEED_MAX;
+	chassis_set_mode_spin_point->vy = -(fp32)chassis_set_mode_spin_point->chassis_RC->rc.ch[3] / 660.0f * CHASSIS_SPEED_MAX;
 	chassis_set_mode_spin_point->wz = CHASSIS_SPIN_RATE;
 }
 

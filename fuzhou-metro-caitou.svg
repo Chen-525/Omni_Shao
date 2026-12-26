@@ -1,0 +1,164 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4FCF7"/>
+      <stop offset="1" stop-color="#B7E5CC"/>
+    </linearGradient>
+    <linearGradient id="bodyGrad" x1="0.32" y1="0.12" x2="0.72" y2="0.92">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#F7FCFE"/>
+      <stop offset="1" stop-color="#D3E7F0"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3BC97C"/>
+      <stop offset="1" stop-color="#0E8A4D"/>
+    </linearGradient>
+    <linearGradient id="trainBody" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.7" stop-color="#F1FAF4"/>
+      <stop offset="1" stop-color="#DDF0E4"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#0C5A36" flood-opacity="0.18"/>
+    </filter>
+    <clipPath id="trainClip">
+      <rect x="100" y="610" width="824" height="226" rx="58"/>
+    </clipPath>
+    <g id="spark">
+      <path d="M0 -15 Q2 -2 15 0 Q2 2 0 15 Q-2 2 -15 0 Q-2 -2 0 -15 Z"/>
+    </g>
+  </defs>
+
+  <!-- background -->
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#bg)"/>
+  <circle cx="890" cy="110" r="260" fill="#D8F3E4" opacity="0.75"/>
+  <circle cx="110" cy="910" r="300" fill="#CBEDDA" opacity="0.6"/>
+  <circle cx="160" cy="160" r="120" fill="#FFF7DC" opacity="0.7"/>
+
+  <!-- metro map deco -->
+  <g opacity="0.85" fill="none" stroke-linecap="round">
+    <path d="M 660 160 H 880 Q 950 160 950 230 V 330" stroke="#FFFFFF" stroke-width="12" opacity="0.95"/>
+    <path d="M 660 160 H 880 Q 950 160 950 230 V 330" stroke="#0F9A57" stroke-width="5" opacity="0.5"/>
+    <circle cx="720" cy="160" r="10" fill="#FFFFFF" stroke="#0F9A57" stroke-width="5"/>
+    <circle cx="820" cy="160" r="10" fill="#FFFFFF" stroke="#0F9A57" stroke-width="5"/>
+    <circle cx="950" cy="280" r="10" fill="#FFFFFF" stroke="#0F9A57" stroke-width="5"/>
+  </g>
+
+  <!-- train -->
+  <g>
+    <g clip-path="url(#trainClip)">
+      <rect x="100" y="610" width="824" height="226" fill="url(#trainBody)"/>
+      <!-- windows -->
+      <g fill="#BFE1F2" stroke="#FFFFFF" stroke-width="7">
+        <rect x="138" y="646" width="88" height="56" rx="18"/>
+        <rect x="256" y="646" width="88" height="56" rx="18"/>
+        <rect x="374" y="646" width="88" height="56" rx="18"/>
+        <rect x="492" y="646" width="88" height="56" rx="18"/>
+        <rect x="610" y="646" width="88" height="56" rx="18"/>
+        <rect x="728" y="646" width="88" height="56" rx="18"/>
+        <rect x="846" y="646" width="88" height="56" rx="18"/>
+      </g>
+      <!-- window shine -->
+      <g fill="#FFFFFF" opacity="0.35">
+        <polygon points="150,702 190,646 214,646 174,702"/>
+        <polygon points="268,702 308,646 332,646 292,702"/>
+        <polygon points="386,702 426,646 450,646 410,702"/>
+        <polygon points="504,702 544,646 568,646 528,702"/>
+        <polygon points="622,702 662,646 686,646 646,702"/>
+        <polygon points="740,702 780,646 804,646 764,702"/>
+        <polygon points="858,702 898,646 922,646 882,702"/>
+      </g>
+      <!-- green stripe -->
+      <rect x="100" y="768" width="824" height="42" fill="#17A45E"/>
+      <rect x="100" y="768" width="824" height="12" fill="#3BC97C" opacity="0.8"/>
+      <!-- skirt -->
+      <rect x="100" y="812" width="824" height="26" fill="#0B6B3D" opacity="0.92"/>
+      <!-- headlight / taillight -->
+      <circle cx="874" cy="790" r="13" fill="#FFD66B" stroke="#FFFFFF" stroke-width="5"/>
+      <circle cx="150" cy="790" r="10" fill="#FF8B7B" stroke="#FFFFFF" stroke-width="4"/>
+      <!-- door seams -->
+      <g stroke="#CFE3D6" stroke-width="3" opacity="0.8">
+        <line x1="310" y1="614" x2="310" y2="810"/>
+        <line x1="510" y1="614" x2="510" y2="810"/>
+        <line x1="710" y1="614" x2="710" y2="810"/>
+      </g>
+    </g>
+    <rect x="100" y="610" width="824" height="226" rx="58" fill="none" stroke="#C4DFCE" stroke-width="4"/>
+    <!-- bogies -->
+    <rect x="206" y="830" width="112" height="30" rx="15" fill="#24403A"/>
+    <rect x="706" y="830" width="112" height="30" rx="15" fill="#24403A"/>
+  </g>
+
+  <!-- radish shadow -->
+  <ellipse cx="512" cy="908" rx="205" ry="30" fill="#0A5B38" opacity="0.16"/>
+
+  <!-- arms (behind body) -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 356 636 Q 300 650 286 704" stroke="#B7D2DE" stroke-width="48"/>
+    <path d="M 356 636 Q 300 650 286 704" stroke="#F8FCFD" stroke-width="38"/>
+    <path d="M 672 624 Q 742 594 754 526" stroke="#B7D2DE" stroke-width="48"/>
+    <path d="M 672 624 Q 742 594 754 526" stroke="#F8FCFD" stroke-width="38"/>
+  </g>
+
+  <!-- leaves -->
+  <g>
+    <path d="M 502 404 C 420 372 372 310 372 240 C 438 252 492 318 502 404 Z" fill="url(#leaf)"/>
+    <path d="M 522 404 C 604 372 652 310 652 240 C 586 252 532 318 522 404 Z" fill="url(#leaf)"/>
+    <path d="M 512 400 C 474 330 480 252 512 196 C 544 252 550 330 512 400 Z" fill="url(#leaf)"/>
+    <g fill="none" stroke="#B9F0D2" stroke-linecap="round" opacity="0.75">
+      <path d="M 512 392 C 510 330 510 272 512 222" stroke-width="5"/>
+      <path d="M 496 392 C 462 352 432 302 406 262" stroke-width="5"/>
+      <path d="M 528 392 C 562 352 592 302 618 262" stroke-width="5"/>
+    </g>
+  </g>
+
+  <!-- body -->
+  <path d="M 512 396 C 372 396 322 486 330 588 C 338 700 430 800 494 892 C 500 900 524 900 530 892 C 594 800 686 700 694 588 C 702 486 652 396 512 396 Z"
+        fill="url(#bodyGrad)" stroke="#AFCCD9" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="428" cy="480" rx="66" ry="36" fill="#FFFFFF" opacity="0.85" transform="rotate(-22 428 480)"/>
+
+  <!-- face -->
+  <g>
+    <ellipse cx="456" cy="598" rx="16" ry="21" fill="#2B3A42"/>
+    <circle cx="450" cy="590" r="6" fill="#FFFFFF"/>
+    <circle cx="462" cy="606" r="3" fill="#FFFFFF" opacity="0.85"/>
+    <ellipse cx="568" cy="598" rx="16" ry="21" fill="#2B3A42"/>
+    <circle cx="562" cy="590" r="6" fill="#FFFFFF"/>
+    <circle cx="574" cy="606" r="3" fill="#FFFFFF" opacity="0.85"/>
+    <ellipse cx="404" cy="652" rx="25" ry="15" fill="#FF9FB4" opacity="0.55"/>
+    <ellipse cx="620" cy="652" rx="25" ry="15" fill="#FF9FB4" opacity="0.55"/>
+    <path d="M 492 652 Q 512 682 532 652" fill="none" stroke="#2B3A42" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- chest badge: 榕 -->
+  <g>
+    <circle cx="512" cy="768" r="44" fill="#0F9A57" stroke="#FFFFFF" stroke-width="7"/>
+    <text x="512" y="785" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="50" font-weight="700" fill="#FFFFFF">榕</text>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#FFD873">
+    <use href="#spark" transform="translate(258,320) scale(1.15)"/>
+    <use href="#spark" transform="translate(796,436) scale(0.95)"/>
+    <use href="#spark" transform="translate(210,556) scale(0.75)"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.9">
+    <use href="#spark" transform="translate(836,352) scale(0.6)"/>
+    <use href="#spark" transform="translate(330,214) scale(0.6)"/>
+  </g>
+
+  <!-- top-left pill -->
+  <g filter="url(#soft)">
+    <rect x="58" y="58" width="352" height="100" rx="50" fill="#FFFFFF" opacity="0.95"/>
+    <circle cx="112" cy="108" r="34" fill="#0F9A57"/>
+    <text x="112" y="121" text-anchor="middle" font-family="Arial, Microsoft YaHei, sans-serif" font-size="40" font-weight="700" fill="#FFFFFF">M</text>
+    <text x="162" y="106" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="36" font-weight="700" fill="#0C6B42">福州地铁</text>
+    <text x="163" y="132" font-family="Arial, sans-serif" font-size="14" font-weight="600" letter-spacing="3" fill="#4E8F6F">FUZHOU METRO</text>
+  </g>
+
+  <!-- bottom caption -->
+  <g filter="url(#soft)">
+    <rect x="330" y="946" width="364" height="58" rx="29" fill="#FFFFFF" opacity="0.95"/>
+    <text x="512" y="984" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans SC, sans-serif" font-size="28" font-weight="700" fill="#0C6B42">福州地铁 · 菜头</text>
+  </g>
+</svg>

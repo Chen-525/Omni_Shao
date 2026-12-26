@@ -541,7 +541,7 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 
         //wake up the task
         //唤醒任务
-        if (xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
+        if (INS_task_local_handler != NULL && xTaskGetSchedulerState() != taskSCHEDULER_NOT_STARTED)
         {
             static BaseType_t xHigherPriorityTaskWoken;
             vTaskNotifyGiveFromISR(INS_task_local_handler, &xHigherPriorityTaskWoken);

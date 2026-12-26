@@ -1,6 +1,5 @@
 chassis_task\gimbal_task.o: ..\application\gimbal_task.c
-chassis_task\gimbal_task.o: ..\application\chassis_task.h
-chassis_task\gimbal_task.o: ..\application\struct_typedef.h
+chassis_task\gimbal_task.o: ..\application\gimbal_task.h
 chassis_task\gimbal_task.o: ../Inc/main.h
 chassis_task\gimbal_task.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 chassis_task\gimbal_task.o: ../Inc/stm32f4xx_hal_conf.h
@@ -53,11 +52,15 @@ chassis_task\gimbal_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/t
 chassis_task\gimbal_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h
 chassis_task\gimbal_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h
 chassis_task\gimbal_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h
+chassis_task\gimbal_task.o: ..\application\struct_typedef.h
+chassis_task\gimbal_task.o: ..\application\can_receive.h
 chassis_task\gimbal_task.o: ../components/controller/pid.h
-chassis_task\gimbal_task.o: ..\application\CAN_receive.h
 chassis_task\gimbal_task.o: ..\application\remote_control.h
 chassis_task\gimbal_task.o: ../bsp/boards/bsp_rc.h
-chassis_task\gimbal_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
-chassis_task\gimbal_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\math.h
-chassis_task\gimbal_task.o: ..\application\gimbal_task.h
 chassis_task\gimbal_task.o: ..\application\INS_task.h
+chassis_task\gimbal_task.o: ../components/algorithm/user_lib.h
+chassis_task\gimbal_task.o: ../components/algorithm/Include/arm_math.h
+chassis_task\gimbal_task.o: ../Drivers/CMSIS/Include/core_cm4.h
+chassis_task\gimbal_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\string.h
+chassis_task\gimbal_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\math.h
+chassis_task\gimbal_task.o: ..\application\IMU_HIPNUC.h

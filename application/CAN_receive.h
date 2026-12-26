@@ -3,7 +3,7 @@
   * @file       can_receive.c/h
   * @brief      there is CAN interrupt function  to receive motor data,
   *             and CAN send function to send motor current to control motor.
-  *             这里是CAN中断接收函数，接收电机数据,CAN发送函数发送电机电流控制电机.
+  *             ������CAN�жϽ��պ��������յ������,CAN���ͺ������͵���������Ƶ��.
   * @note       
   * @history
   *  Version    Date            Author          Modification
@@ -24,40 +24,31 @@
 #include "struct_typedef.h"
 
 #define CHASSIS_CAN	hcan1
-//#define STEER_CAN	hcan2
-#define GIMBAL_CAN	hcan1
+#define STEER_CAN	hcan2
+#define YAW_CAN	hcan1
+#define PITCH_CAN	hcan2
 #define SHOOT_CAN	hcan2
 /* CAN send and receive ID */
 typedef enum
 {
 
     CAN_CHASSIS_ALL_ID = 0x200,	//CAN1
-    CAN_3508_TASK_MOTOR_ID = 0x201,
+    CAN_3508_M1_ID = 0x201,
     CAN_3508_M2_ID = 0x202,
     CAN_3508_M3_ID = 0x203,
     CAN_3508_M4_ID = 0x204,
 	
 	CAN_GIMBAL_ALL_ID = 0x1FF,	//CAN1
-	CAN_GIMBAL_M1_ID = 0x205,//yaw轴
-	CAN_GIMBAL_M2_ID = 0x206,
-	CAN_GIMBAL_M3_ID = 0x207,
-	CAN_GIMBAL_M4_ID = 0x208,
-	
+	CAN_GIMBAL_YAW_ID = 0x206,
+	CAN_GIMBAL_PITCH_ID = 0x205,
 	
 	
 	CAN_SHOOT_ALL_ID = 0x200,	//CAN2
-	CAN_TRIGGER_ID = 0x201,  //拨弹
+	CAN_TRIGGER_ID = 0x201,
 	CAN_FRIC_LEFT = 0x202,
-	CAN_FRIC_RIGHT = 0x204,
-	CAN_FRIC_UP = 0x203, //哨兵用不上
+	CAN_FRIC_RIGHT = 0x203,
+	
 
-    CAN_STEER_ALL_ID = 0x1FF,	//CAN2
-    CAN_STEER_M1_ID = 0x205,//pitch轴
-    CAN_STEER_M2_ID = 0x206,
-    CAN_STEER_M3_ID = 0x207,
-	CAN_STEER_M4_ID = 0x208,
-	
-	
 	
 } can_msg_id_e;
 
@@ -72,27 +63,6 @@ typedef struct
 } motor_measure_t;
 
 
-#define VISION_CAN            hcan2
-#define CAN_VISION_CMD_ID    0x0ff
-#define CAN_VISION_QUAT_ID   0x100
-#define CAN_VISION_FEED_ID   0x101
-
-typedef struct
-{
-    volatile uint8_t  control;
-    volatile uint8_t  shoot;
-    volatile fp32     yaw;
-    volatile fp32     pitch;
-    volatile fp32     horizon_distance;
-    volatile uint32_t last_rx_tick;
-} vision_cmd_t;
-
-extern const vision_cmd_t *get_vision_cmd_point(void);
-extern uint8_t vision_cmd_is_fresh(void);
-extern void CAN_cmd_vision_quat(const fp32 quat[4]);
-extern void CAN_cmd_vision_feedback(fp32 bullet_speed, uint8_t mode,
-                                    uint8_t shoot_mode, fp32 ft_angle);
-
 /**
   * @brief          send control current of motor (0x205, 0x206, 0x207, 0x208)
   * @param[in]      yaw: (0x205) 6020 motor control current, range [-30000,30000] 
@@ -102,15 +72,16 @@ extern void CAN_cmd_vision_feedback(fp32 bullet_speed, uint8_t mode,
   * @retval         none
   */
 /**
-  * @brief          发送电机控制电流(0x205,0x206,0x207,0x208)
-  * @param[in]      yaw: (0x205) 6020电机控制电流, 范围 [-30000,30000]
-  * @param[in]      pitch: (0x206) 6020电机控制电流, 范围 [-30000,30000]
-  * @param[in]      shoot: (0x207) 2006电机控制电流, 范围 [-10000,10000]
-  * @param[in]      rev: (0x208) 保留，电机控制电流
+  * @brief          ���͵�����Ƶ���(0x205,0x206,0x207,0x208)
+  * @param[in]      yaw: (0x205) 6020������Ƶ���, ��Χ [-30000,30000]
+  * @param[in]      pitch: (0x206) 6020������Ƶ���, ��Χ [-30000,30000]
+  * @param[in]      shoot: (0x207) 2006������Ƶ���, ��Χ [-10000,10000]
+  * @param[in]      rev: (0x208) ������������Ƶ���
   * @retval         none
   */
-extern void CAN_cmd_chassis_steer(int16_t motor1, int16_t motor2 );
-extern void CAN_cmd_gimbal_motor(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
+extern void CAN_cmd_gimbal_yaw(int16_t motor1);
+extern void CAN_cmd_gimbal_pitch(int16_t motor1);
+
 /**
   * @brief          send control current of motor (0x201, 0x202, 0x203, 0x204)
   * @param[in]      motor1: (0x201) 3508 motor control current, range [-16384,16384] 
@@ -120,11 +91,11 @@ extern void CAN_cmd_gimbal_motor(int16_t motor1, int16_t motor2, int16_t motor3,
   * @retval         none
   */
 /**
-  * @brief          发送电机控制电流(0x201,0x202,0x203,0x204)
-  * @param[in]      motor1: (0x201) 3508电机控制电流, 范围 [-16384,16384]
-  * @param[in]      motor2: (0x202) 3508电机控制电流, 范围 [-16384,16384]
-  * @param[in]      motor3: (0x203) 3508电机控制电流, 范围 [-16384,16384]
-  * @param[in]      motor4: (0x204) 3508电机控制电流, 范围 [-16384,16384]
+  * @brief          ���͵�����Ƶ���(0x201,0x202,0x203,0x204)
+  * @param[in]      motor1: (0x201) 3508������Ƶ���, ��Χ [-16384,16384]
+  * @param[in]      motor2: (0x202) 3508������Ƶ���, ��Χ [-16384,16384]
+  * @param[in]      motor3: (0x203) 3508������Ƶ���, ��Χ [-16384,16384]
+  * @param[in]      motor4: (0x204) 3508������Ƶ���, ��Χ [-16384,16384]
   * @retval         none
   */
 extern void CAN_cmd_gimbal(int16_t motor1, int16_t motor2,int16_t motor3,int16_t motor4);
@@ -135,7 +106,7 @@ extern void CAN_cmd_gimbal(int16_t motor1, int16_t motor2,int16_t motor3,int16_t
   * @retval         none
   */
 /**
-  * @brief          发送ID为0x700的CAN包,它会设置3508电机进入快速设置ID
+  * @brief          ����IDΪ0x700��CAN��,��������3508��������������ID
   * @param[in]      none
   * @retval         none
   */
@@ -150,11 +121,11 @@ extern void CAN_cmd_chassis_reset_ID(void);
   * @retval         none
   */
 /**
-  * @brief          发送电机控制电流(0x201,0x202,0x203,0x204)
-  * @param[in]      motor1: (0x201) 3508电机控制电流, 范围 [-16384,16384]
-  * @param[in]      motor2: (0x202) 3508电机控制电流, 范围 [-16384,16384]
-  * @param[in]      motor3: (0x203) 3508电机控制电流, 范围 [-16384,16384]
-  * @param[in]      motor4: (0x204) 3508电机控制电流, 范围 [-16384,16384]
+  * @brief          ���͵�����Ƶ���(0x201,0x202,0x203,0x204)
+  * @param[in]      motor1: (0x201) 3508������Ƶ���, ��Χ [-16384,16384]
+  * @param[in]      motor2: (0x202) 3508������Ƶ���, ��Χ [-16384,16384]
+  * @param[in]      motor3: (0x203) 3508������Ƶ���, ��Χ [-16384,16384]
+  * @param[in]      motor4: (0x204) 3508������Ƶ���, ��Χ [-16384,16384]
   * @retval         none
   */
 extern void CAN_cmd_chassis_motor(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
@@ -168,15 +139,14 @@ extern void CAN_cmd_chassis_motor(int16_t motor1, int16_t motor2, int16_t motor3
   * @retval         none
   */
 /**
-  * @brief          发送电机控制电流(0x205,0x206,0x207,0x208)
-  * @param[in]      motor1: (0x205) 6020电机控制电流, 范围 [-30000,30000]
-  * @param[in]      motor2: (0x206) 6020电机控制电流, 范围 [-30000,30000]
-  * @param[in]      motor3: (0x207) 6020电机控制电流, 范围 [-30000,30000]
-  * @param[in]      motor4: (0x208) 6020电机控制电流, 范围 [-30000,30000]
+  * @brief          ���͵�����Ƶ���(0x205,0x206,0x207,0x208)
+  * @param[in]      motor1: (0x205) 6020������Ƶ���, ��Χ [-30000,30000]
+  * @param[in]      motor2: (0x206) 6020������Ƶ���, ��Χ [-30000,30000]
+  * @param[in]      motor3: (0x207) 6020������Ƶ���, ��Χ [-30000,30000]
+  * @param[in]      motor4: (0x208) 6020������Ƶ���, ��Χ [-30000,30000]
   * @retval         none
   */
-extern void CAN_cmd_shoot(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
-extern void CAN_cmd_pitch_can2(int16_t pitch_current);
+extern void CAN_cmd_shoot(int16_t motor1, int16_t motor2, int16_t motor3);
 
 /**
   * @brief          return the yaw 6020 motor data point
@@ -184,9 +154,9 @@ extern void CAN_cmd_pitch_can2(int16_t pitch_current);
   * @retval         motor data point
   */
 /**
-  * @brief          返回底盘6020电机的数据指针
+  * @brief          ���ص���6020���������ָ��
   * @param[in]      none
-  * @retval         电机数据指针
+  * @retval         �������ָ��
   */
 extern const motor_measure_t *get_chassis_steer_measure_point(uint8_t i);
 
@@ -196,9 +166,9 @@ extern const motor_measure_t *get_chassis_steer_measure_point(uint8_t i);
   * @retval         motor data point
   */
 /**
-  * @brief          返回底盘电机 3508电机数据指针
-  * @param[in]      i: 电机编号,范围[0,3]
-  * @retval         电机数据指针
+  * @brief          ���ص��̵�� 3508�������ָ��
+  * @param[in]      i: ������,��Χ[0,3]
+  * @retval         �������ָ��
   */
 extern const motor_measure_t *get_chassis_motor_measure_point(uint8_t i);
 
@@ -209,9 +179,9 @@ extern const motor_measure_t *get_chassis_motor_measure_point(uint8_t i);
   * @retval         motor data point
   */
 /**
-  * @brief          返回云台6020电机的数据指针
+  * @brief          ������̨6020���������ָ��
   * @param[in]      none
-  * @retval         电机数据指针
+  * @retval         �������ָ��
   */
 extern const motor_measure_t *get_gimbal_motor_measure_point(uint8_t i);
 
@@ -221,9 +191,9 @@ extern const motor_measure_t *get_gimbal_motor_measure_point(uint8_t i);
   * @retval         motor data point
   */
 /**
-  * @brief          返回云台6020电机的数据指针
+  * @brief          ������̨6020���������ָ��
   * @param[in]      none
-  * @retval         电机数据指针
+  * @retval         �������ָ��
   */
 extern const motor_measure_t *get_shoot_motor_measure_point(uint8_t i);
 	

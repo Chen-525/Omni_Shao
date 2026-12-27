@@ -29,18 +29,16 @@
 #define YAW_GYRO_KI             0.0f
 #define YAW_GYRO_KD             0.0f
 #define YAW_RATE_I_LIMIT        0.0f
-#define YAW_MOTOR_KP         4500.0f
+#define YAW_MOTOR_KP         3500.0f
 #define YAW_MOTOR_KI            0.0f
 #define YAW_MOTOR_KD           20.0f
 #define YAW_MOTOR_RATE_DEAD     1.3f
 
-/* Direct-drive GM6020, gimbal HIPNUC only. Provisional clockwise
- * revolution in 1 s at command +4, assuming CCW-positive coordinates.
- * Keep the estimate disconnected until speed and feedback sign are verified. */
-#define YAW_SPIN_ESTIMATE       (-6.283185307f / 4.0f)
-#define YAW_SPIN_SCALE          0.0f  /* replace with measured signed scale */
-#define YAW_SPIN_TAU            0.05f
-#define YAW_SPIN_DEAD           0.05f
+/* Spin mode closes its inner rate loop on world-frame HIPNUC gyro Z.
+ * Axis direction matches the decoded world yaw. Keep separate from follow. */
+#define YAW_SPIN_GYRO_SIGN      1
+#define YAW_SPIN_RATE_KP        4500.0f
+#define YAW_SPIN_RATE_DEAD      0.05f
 #define YAW_FRIC_CMD            0.0f
 #define YAW_FRIC_RAMP           0.0f
 /* TODO measure resonance first. Zero Hz bypasses each output filter.

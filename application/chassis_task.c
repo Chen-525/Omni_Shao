@@ -1,5 +1,5 @@
 #include "chassis_task.h"
-#include "yaw_control.h"
+#include "chassis_headless.h"
 #include "can_receive.h"
 #include "cmsis_os.h"
 #include "remote_control.h"
@@ -11,7 +11,7 @@
 #define M3508_MOTOR_SPEED_PID_KI 						0.00f
 #define M3508_MOTOR_SPEED_PID_KD		  		  0.0f
 #define M3508_MOTOR_SPEEED_PID_MAX_OUT 				25000.0f
-#define M3508_MOTOR_SPEEED_PID_MAX_IOUT 		0.00  
+#define M3508_MOTOR_SPEEED_PID_MAX_IOUT 		00.00  
 
 #define    CHASSIS_FOLLOW_YAW_PID_KP				0.8f
 #define    CHASSIS_FOLLOW_YAW_PID_KI				0.0f
@@ -31,11 +31,6 @@ static void chassis_mode_set(chassis_move_t *chassis_mode_set);
 static void chassis_set_ctrl(chassis_move_t *chassis_set_ctrl);
 
 volatile fp32 y;
-
-fp32 chassis_spin_command(void)
-{
-    return chassis_move.chassis_mode == CHASSIS_SPIN ? chassis_move.wz_set : 0.0f;
-}
 
 void chassis_task(void const *argument)
 {
@@ -94,7 +89,8 @@ static void chassis_mode_set(chassis_move_t *chassis_mode_set)
 //		chassis_mode_set->chassis_mode = CHASSIS_NAVIGATION;
 //		
 	
-	chassis_mode_set->chassis_mode = get_gimbal_mode();
+	chassis_mode_set->chassis_mode = remote_control_allow() ?
+        (chassis_mode_e)get_gimbal_mode() : CHASSIS_NO_MOVE;
 	
 }
 
@@ -188,12 +184,27 @@ static void chassis_set_ctrl(chassis_move_t *chassis_set_ctrl)
 static void chassis_control_loop(chassis_move_t *chassis_control_loop)
 {
 
-		chassis_control_loop->vx_set = sqrt(pow(chassis_control_loop->vx, 2) + pow(chassis_control_loop->vy, 2)) * 
-	cos(atan2f(chassis_control_loop->vy, chassis_control_loop->vx) - PI/2 + 
-		chassis_control_loop->gimbal_para_point->gimbal_yaw_motor.angle);
-	chassis_control_loop->vy_set = sqrt(pow(chassis_control_loop->vx, 2) + pow(chassis_control_loop->vy, 2)) *
-	sin(atan2f(chassis_control_loop->vy, chassis_control_loop->vx) - PI/2 + 
-		chassis_control_loop->gimbal_para_point->gimbal_yaw_motor.angle);
+    if (chassis_control_loop->chassis_mode == CHASSIS_NORMAL_MOVE)
+    {
+        chassis_headless_xy(chassis_control_loop->vx, chassis_control_loop->vy,
+                            chassis_control_loop->gimbal_para_point->gimbal_yaw_motor.angle,
+                            &chassis_control_loop->vx_set, &chassis_control_loop->vy_set);
+    }
+    else if (chassis_control_loop->chassis_mode == CHASSIS_SPIN)
+    {
+        chassis_spin_xy(chassis_control_loop->vx, chassis_control_loop->vy,
+                        chassis_control_loop->gimbal_para_point->gimbal_yaw_motor.angle,
+                        &chassis_control_loop->vx_set, &chassis_control_loop->vy_set);
+    }
+    else
+    {
+        chassis_control_loop->vx_set = sqrt(pow(chassis_control_loop->vx, 2) + pow(chassis_control_loop->vy, 2)) *
+            cos(atan2f(chassis_control_loop->vy, chassis_control_loop->vx) - PI/2 +
+            chassis_control_loop->gimbal_para_point->gimbal_yaw_motor.angle);
+        chassis_control_loop->vy_set = sqrt(pow(chassis_control_loop->vx, 2) + pow(chassis_control_loop->vy, 2)) *
+            sin(atan2f(chassis_control_loop->vy, chassis_control_loop->vx) - PI/2 +
+            chassis_control_loop->gimbal_para_point->gimbal_yaw_motor.angle);
+    }
 	chassis_control_loop->wz_set = chassis_control_loop->wz;
 
 	chassis_control_loop->motor_chassis[3].speed_set = -(chassis_control_loop->vx_set * sin(PI/4) - chassis_control_loop->vy_set * cos(PI/4) - chassis_control_loop->wz_set);

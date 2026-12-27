@@ -7,6 +7,7 @@ typedef struct {
     uint32_t frame, ms;
     float yaw, gyro_z;
     uint8_t valid;
+    uint8_t spinning;
 } yaw_sample_t;
 
 typedef struct {
@@ -20,10 +21,9 @@ typedef struct {
     yaw_filter_t notch, lowpass;
 } yaw_state_t;
 
-float chassis_spin_command(void);
 void yaw_reset(yaw_state_t *s, pid_type_def *pos, pid_type_def *rate);
 void yaw_step(yaw_state_t *s, pid_type_def *pos, pid_type_def *rate,
               const yaw_sample_t *in, uint32_t now, float stick_rate,
-              float base_cmd, float motor_rate);
+              float motor_rate);
 float yaw_stick_rate(float channel, float max_rate);
 #endif

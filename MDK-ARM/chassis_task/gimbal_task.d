@@ -66,4 +66,6 @@ chassis_task\gimbal_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\math.h
 chassis_task\gimbal_task.o: ..\application\IMU_HIPNUC.h
 chassis_task\gimbal_task.o: ..\application\yaw_control.h
 chassis_task\gimbal_task.o: ..\application\yaw_config.h
-chassis_task\gimbal_task.o: ..\application\detect_task.h
+chassis_task\gimbal_task.o: ..\application\startup_guard.h
+chassis_task\gimbal_task.o: ..\application\vofa.h
+chassis_task\gimbal_task.o: ../Inc/usart.h

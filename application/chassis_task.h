@@ -23,7 +23,7 @@
 
 #define CHASSIS_NAVIGATION_SPEED	2.0f
 
-#define CHASSIS_SPIN_RATE				4.0f					//rad/s
+#define CHASSIS_SPIN_RATE				2.0f  // Spin wheel-speed component, not body rad/s. Rebuild and flash.
 
 typedef enum
 {

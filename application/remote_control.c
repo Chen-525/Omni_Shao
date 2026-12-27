@@ -18,6 +18,7 @@
   */
 
 #include "remote_control.h"
+#include "startup_guard.h"
 
 #include "main.h"
 
@@ -51,6 +52,7 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, volatile RC_ctrl_t *rc_
 //remote control data 
 //遥锟斤拷锟斤拷锟斤拷锟狡憋拷锟斤拷
 volatile RC_ctrl_t rc_ctrl;
+static volatile uint8_t rc_safe_frames;
 //锟斤拷锟斤拷原始锟斤拷锟捷ｏ拷为18锟斤拷锟街节ｏ拷锟斤拷锟斤拷36锟斤拷锟街节筹拷锟饺ｏ拷锟斤拷止DMA锟斤拷锟斤拷越锟斤拷
 static volatile uint8_t sbus_rx_buf[2][SBUS_RX_BUF_NUM];
 
@@ -67,6 +69,7 @@ static volatile uint8_t sbus_rx_buf[2][SBUS_RX_BUF_NUM];
   */
 void remote_control_init(void)
 {
+    rc_safe_frames = 0;
     RC_Init(sbus_rx_buf[0], sbus_rx_buf[1], SBUS_RX_BUF_NUM);
 }
 /**
@@ -135,14 +138,24 @@ error:
 
 void slove_RC_lost(void)
 {
+    rc_safe_frames = 0;
     RC_restart(SBUS_RX_BUF_NUM);
 }
 void slove_data_error(void)
 {
+    rc_safe_frames = 0;
     RC_restart(SBUS_RX_BUF_NUM);
 }
 
 //锟斤拷锟斤拷锟叫讹拷
+static void rc_frame_received(void)
+{
+    /* Validation may replace corrupt data with DOWN/DOWN. Never count it. */
+    detect_hook(DBUS_TOE);
+    rc_safe_frames = rc_guard_next(rc_safe_frames, !toe_is_error(DBUS_TOE),
+                                   rc_ctrl.rc.s[0] == RC_SW_DOWN);
+}
+
 void USART3_IRQHandler(void)
 {
     if(huart3.Instance->SR & UART_FLAG_RXNE)//锟斤拷锟秸碉拷锟斤拷锟斤拷
@@ -183,7 +196,7 @@ void USART3_IRQHandler(void)
             {
                 sbus_to_rc(sbus_rx_buf[0], &rc_ctrl);
                 //锟斤拷录锟斤拷锟捷斤拷锟斤拷时锟斤拷
-                detect_hook(DBUS_TOE);
+                rc_frame_received();
             }
         }
         else
@@ -214,7 +227,7 @@ void USART3_IRQHandler(void)
                 //锟斤拷锟斤拷遥锟斤拷锟斤拷锟斤拷锟斤拷
                 sbus_to_rc(sbus_rx_buf[1], &rc_ctrl);
                 //锟斤拷录锟斤拷锟捷斤拷锟斤拷时锟斤拷
-                detect_hook(DBUS_TOE);
+                rc_frame_received();
             }
         }
     }
@@ -274,28 +287,8 @@ static void sbus_to_rc(volatile const uint8_t *sbus_buf, volatile RC_ctrl_t *rc_
 }
 
 
-static uint8_t rc_use_required = 1; //锁定标志，为1是需确认一次安全挡位
-
-uint8_t remote_control_allow(void) 
+uint8_t remote_control_allow(void)
 {
-    const volatile RC_ctrl_t *rc = &rc_ctrl;
-    if(
-        toe_is_error(DBUS_TOE))
-    {
-        rc_use_required = 1;
-        return 0;
-    }
-    if(rc_use_required)
-    {
-        if(rc->rc.s[1] == RC_SW_DOWN)
-        {
-            rc_use_required = 0;
-        }
-        else
-        {
-            return 0;
-        }
-    }
-    
-    return 1;
-}    
+    return rc_safe_frames == RC_SAFE_FRAMES && !toe_is_error(DBUS_TOE) &&
+           (rc_ctrl.rc.s[0] == RC_SW_MID || rc_ctrl.rc.s[0] == RC_SW_UP);
+}

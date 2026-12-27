@@ -2,6 +2,7 @@ chassis_task\remote_control.o: ..\application\remote_control.c
 chassis_task\remote_control.o: ..\application\remote_control.h
 chassis_task\remote_control.o: ..\application\struct_typedef.h
 chassis_task\remote_control.o: ../bsp/boards/bsp_rc.h
+chassis_task\remote_control.o: ..\application\startup_guard.h
 chassis_task\remote_control.o: ../Inc/main.h
 chassis_task\remote_control.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 chassis_task\remote_control.o: ../Inc/stm32f4xx_hal_conf.h

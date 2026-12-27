@@ -55,6 +55,7 @@ typedef struct
     fp32 angle[3];       /* 姿态角, rad, [0]=yaw [1]=pitch [2]=roll (与 INS_task 一致) */
     fp32 quat[4];        /* 四元数, [0]=w [1]=x [2]=y [3]=z */
     uint8_t  data_valid; /* 1 = 已解析到至少一帧有效数据 */
+    uint32_t last_frame_ms; /* HAL tick at CRC-valid frame */
     uint32_t frame_cnt;  /* 有效帧计数 */
     uint32_t crc_err_cnt;/* CRC 错误计数 */
 } IMU_HIPNUC_data_t;

@@ -1,5 +1,50 @@
 #include "gimbal_task.h"
 #include "IMU_HIPNUC.h"
+#include "yaw_control.h"
+#include "detect_task.h"
+
+static yaw_state_t yaw_ctrl;
+static yaw_sample_t sample;
+
+/* Keil Watch: write 1 to gimbal_capture_request to record one block.
+ * Motor rates in rad/s. Outputs are CAN commands, not measured currents. */
+typedef struct {
+    uint32_t ms, mode;
+    float yaw_set, yaw_rate, yaw_cmd;
+    float pitch_set, pitch_rate, pitch_cmd;
+} gimbal_trace_t;
+
+volatile uint32_t gimbal_capture_request;
+volatile uint32_t gimbal_capture_count;
+volatile gimbal_trace_t gimbal_trace[512];
+
+static void capture_gimbal(const gimbal_para_t *g)
+{
+    static uint8_t recording;
+    volatile gimbal_trace_t *row;
+    if (gimbal_capture_request)
+    {
+        gimbal_capture_count = 0;
+        gimbal_capture_request = 0;
+        recording = 1;
+    }
+    if (!recording) return;
+    if (gimbal_capture_count >= sizeof(gimbal_trace) / sizeof(gimbal_trace[0]))
+    {
+        recording = 0;
+        return;
+    }
+    row = &gimbal_trace[gimbal_capture_count];
+    row->ms = HAL_GetTick();
+    row->mode = g->gimbal_mode;
+    row->yaw_set = g->gimbal_yaw_motor.rate_set;
+    row->yaw_rate = g->gimbal_yaw_motor.rate;
+    row->yaw_cmd = g->gimbal_yaw_motor.give_current;
+    row->pitch_set = g->gimbal_pitch_motor.rate_set;
+    row->pitch_rate = g->gimbal_pitch_motor.rate;
+    row->pitch_cmd = g->gimbal_pitch_motor.give_current;
+    ++gimbal_capture_count;
+}
 
 gimbal_para_t gimbal_para;
 
@@ -27,19 +72,6 @@ gimbal_para_t gimbal_para;
 #define GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_OUT	    	5000.0f
 #define GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_IOUT		0.0
 
-#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KP				4500.0f
-#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KI				0.0f
-#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KD	 	     	20.0f
-#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_MAX_OUT	    	17000.0f
-#define GIMBAL_YAW_MOTOR_IMU_SPEED_PID_MAX_IOUT			0.0f
-
-#define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KP				20.0f
-#define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KI				0.0f
-#define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KD	 	     	0.0f
-#define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_OUT	    	200.0f
-#define GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_IOUT		0.0f
-
-
 static void gimbal_init(gimbal_para_t *gimbal_init_point);
 static void gimbal_feed_back(gimbal_para_t *gimbal_feed_back_point);
 static void gimbal_set_mode(gimbal_para_t *gimbal_set_mode_point);
@@ -60,12 +92,15 @@ volatile fp32 x;
 
 void gimbal_task(void const *argument)
 {
+    TickType_t wake;
     vTaskDelay(500);
     gimbal_init(&gimbal_para);
+    wake = xTaskGetTickCount();
     while(1)
     {
         gimbal_feed_back(&gimbal_para);
         gimbal_set_mode(&gimbal_para);
+        if (toe_is_error(DBUS_TOE)) gimbal_para.gimbal_mode = GIMBAL_NO_MOVE;
         gimbal_set_control(&gimbal_para);
         gimbal_control_loop(&gimbal_para);
         if(gimbal_para.gimbal_mode != GIMBAL_NO_MOVE)
@@ -81,7 +116,8 @@ void gimbal_task(void const *argument)
 					
         }
 
-        vTaskDelay(3);
+        capture_gimbal(&gimbal_para);
+        vTaskDelayUntil(&wake, pdMS_TO_TICKS(YAW_TASK_MS));
     }
 }
 
@@ -94,8 +130,12 @@ void gimbal_init(gimbal_para_t *gimbal_init_point)
 	fp32 gimbal_pitch_motor_speed_kp_ki_kd[3] = {GIMBAL_PITCH_MOTOR_SPEED_PID_KP, GIMBAL_PITCH_MOTOR_SPEED_PID_KI, GIMBAL_PITCH_MOTOR_SPEED_PID_KD};
 	fp32 gimbal_pitch_motor_angle_kp_ki_kd[3] = {GIMBAL_PITCH_MOTOR_ANGLE_PID_KP, GIMBAL_PITCH_MOTOR_ANGLE_PID_KI, GIMBAL_PITCH_MOTOR_ANGLE_PID_KD};
 
-    fp32 gimbal_yaw_motor_imu_angle_kp_ki_kd[3] = {GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KP, GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KI, GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KD};
-	fp32 gimbal_yaw_motor_imu_speed_kp_ki_kd[3] = {GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KP, GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KI, GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KD};
+    const fp32 angle_gains[3] = {YAW_POS_KP, YAW_POS_KI, YAW_POS_KD};
+#if YAW_GYRO_SIGN == 0
+    const fp32 rate_gains[3] = {YAW_MOTOR_KP, YAW_MOTOR_KI, YAW_MOTOR_KD};
+#else
+    const fp32 rate_gains[3] = {YAW_GYRO_KP, YAW_GYRO_KI, YAW_GYRO_KD};
+#endif
 
     gimbal_init_point->gimbal_remote_point = get_remote_control_point();
     gimbal_init_point->gimbal_ins_angle_point = get_IMU_HIPNUC_angle_point();
@@ -109,8 +149,8 @@ void gimbal_init(gimbal_para_t *gimbal_init_point)
 	PID_init(&gimbal_init_point->gimbal_pitch_motor_speed_pid, PID_POSITION, gimbal_pitch_motor_speed_kp_ki_kd, GIMBAL_PITCH_MOTOR_SPEED_PID_MAX_OUT, GIMBAL_PITCH_MOTOR_SPEED_PID_MAX_IOUT);
 	PID_init(&gimbal_init_point->gimbal_pitch_motor_angle_pid, PID_POSITION, gimbal_pitch_motor_angle_kp_ki_kd, GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_OUT, GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_IOUT);
 
-	PID_init(&gimbal_init_point->gimbal_yaw_motor_imu_speed_pid, PID_POSITION, gimbal_yaw_motor_imu_speed_kp_ki_kd, GIMBAL_YAW_MOTOR_IMU_SPEED_PID_MAX_OUT, GIMBAL_YAW_MOTOR_IMU_SPEED_PID_MAX_IOUT);
-	PID_init(&gimbal_init_point->gimbal_yaw_motor_imu_angle_pid, PID_POSITION, gimbal_yaw_motor_imu_angle_kp_ki_kd, GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_OUT, GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_IOUT);
+	PID_init(&gimbal_init_point->gimbal_yaw_motor_imu_speed_pid, PID_POSITION, rate_gains, YAW_OUT_LIMIT, YAW_RATE_I_LIMIT);
+	PID_init(&gimbal_init_point->gimbal_yaw_motor_imu_angle_pid, PID_POSITION, angle_gains, YAW_RATE_LIMIT, YAW_POS_I_LIMIT);
 
     gimbal_init_point->gimbal_yaw_motor.angle_set = GIMBAL_YAW_START_ANGLE;
 	gimbal_init_point->gimbal_pitch_motor.angle_set = GIMBAL_PITCH_START_ANGLE;
@@ -147,7 +187,16 @@ void get_yaw_ecd(gimbal_para_t *gimbal_get_yaw_real_ecd_point)
 
 static void gimbal_feed_back(gimbal_para_t *gimbal_feed_back_point)
 {
- 	get_yaw_ecd(&gimbal_para);   
+    const volatile IMU_HIPNUC_data_t *imu = get_IMU_HIPNUC_data_point();
+    do
+    {
+        sample.frame = imu->frame_cnt;
+        sample.ms = imu->last_frame_ms;
+        sample.valid = imu->data_valid;
+        sample.yaw = imu->angle[0];
+        sample.gyro_z = imu->gyro[2];
+    } while (sample.frame != imu->frame_cnt);
+    get_yaw_ecd(&gimbal_para);
 	gimbal_feed_back_point->gimbal_yaw_motor.angle = (fp32)gimbal_feed_back_point->gimbal_yaw_motor.yaw_ecd * 2.0f * PI / WHOLE_ROUND_6020_ECD;
     gimbal_feed_back_point->gimbal_yaw_motor.rate = (fp32)gimbal_feed_back_point->gimbal_yaw_motor.gimbal_motor_point->speed_rpm * 2.0f * PI / 60.0f;
 
@@ -155,7 +204,7 @@ static void gimbal_feed_back(gimbal_para_t *gimbal_feed_back_point)
 	gimbal_feed_back_point->gimbal_pitch_motor.rate = (fp32)gimbal_feed_back_point->gimbal_pitch_motor.gimbal_motor_point->speed_rpm * 2.0f * PI / 60.0f;
 
 	
-    gimbal_feed_back_point->gimbal_yaw_motor.imu_angle = *gimbal_feed_back_point->gimbal_ins_angle_point + PI;
+    gimbal_feed_back_point->gimbal_yaw_motor.imu_angle = sample.yaw + PI;
 
     gimbal_feed_back_point->gimbal_yaw_motor.angle_accumulation = gimbal_zero_crossing_operation(gimbal_feed_back_point->gimbal_yaw_motor.angle, gimbal_feed_back_point->gimbal_yaw_motor.last_angle, &gimbal_feed_back_point->gimbal_yaw_motor.angle_accumulation);
 	gimbal_feed_back_point->gimbal_yaw_motor.imu_accumulation = gimbal_zero_crossing_operation(gimbal_feed_back_point->gimbal_yaw_motor.imu_angle, gimbal_feed_back_point->gimbal_yaw_motor.last_imu_angle, &gimbal_feed_back_point->gimbal_yaw_motor.imu_accumulation);
@@ -236,7 +285,6 @@ void gimbal_set_mode_normal_move(gimbal_para_t *gimbal_set_mode_normal_move_poin
 void gimbal_follow_yaw_control_loop(gimbal_para_t *gimbal_follow_yaw_control_loop_point)		//陀螺仪写法
 {
 	gimbal_mode_change_reset(gimbal_follow_yaw_control_loop_point);
-	gimbal_follow_yaw_control_loop_point->gimbal_yaw_motor.imu_angle_set += YAW_DIR * (fp32)gimbal_follow_yaw_control_loop_point->gimbal_remote_point->rc.ch[0] / 660.0f * YAW_SENSITIVITY;
 	gimbal_follow_yaw_control_loop_point->gimbal_pitch_motor.angle_set += PITCH_DIR * (fp32)gimbal_follow_yaw_control_loop_point->gimbal_remote_point->rc.ch[1] / 660.0f * PITCH_SENSITIVITY;
 	gimbal_follow_yaw_control_loop_point->gimbal_pitch_motor.angle_set = Limit(gimbal_follow_yaw_control_loop_point->gimbal_pitch_motor.angle_set, GIMBAL_PITCH_MAX_ANGLE, GIMBAL_PITCH_MIN_ANGLE);
 
@@ -276,7 +324,21 @@ static void gimbal_set_control(gimbal_para_t *gimbal_set_control_point)
 
 static void gimbal_control_loop(gimbal_para_t *gimbal_control_loop_point)
 {
-	if(gimbal_control_loop_point->gimbal_mode == GIMBAL_NORMAL_MOVE)
+	gimbal_para_t *g = gimbal_control_loop_point;
+    if (g->gimbal_mode != g->gimbal_last_mode)
+    {
+        yaw_reset(&yaw_ctrl, &g->gimbal_yaw_motor_imu_angle_pid, &g->gimbal_yaw_motor_imu_speed_pid);
+        PID_clear(&g->gimbal_yaw_motor_ecd_angle_pid);
+        PID_clear(&g->gimbal_yaw_motor_ecd_speed_pid);
+        PID_clear(&g->gimbal_pitch_motor_angle_pid);
+        PID_clear(&g->gimbal_pitch_motor_speed_pid);
+    }
+    if (g->gimbal_mode == GIMBAL_NO_MOVE)
+    {
+        g->gimbal_yaw_motor.give_current = g->gimbal_pitch_motor.give_current = 0;
+        return;
+    }
+    if(gimbal_control_loop_point->gimbal_mode == GIMBAL_NORMAL_MOVE)
 	{
 	gimbal_control_loop_point->gimbal_yaw_motor.rate_set = PID_calc(&gimbal_control_loop_point->gimbal_yaw_motor_ecd_angle_pid,
 																	 gimbal_control_loop_point->gimbal_yaw_motor.angle_accumulation,
@@ -289,15 +351,20 @@ static void gimbal_control_loop(gimbal_para_t *gimbal_control_loop_point)
 	}
 	else if(gimbal_control_loop_point->gimbal_mode == GIMBAL_FOLLOW_YAW || gimbal_control_loop_point->gimbal_mode == GIMBAL_SPIN)
 	{
-	gimbal_control_loop_point->gimbal_yaw_motor.rate_set = PID_calc(&gimbal_control_loop_point->gimbal_yaw_motor_imu_angle_pid,
-																	 gimbal_control_loop_point->gimbal_yaw_motor.imu_accumulation,
-																 	 gimbal_control_loop_point->gimbal_yaw_motor.imu_angle_set);
-	gimbal_control_loop_point->gimbal_yaw_motor.give_current = PID_calc(&gimbal_control_loop_point->gimbal_yaw_motor_imu_speed_pid,
-																		 gimbal_control_loop_point->gimbal_yaw_motor.rate,
-																		 gimbal_control_loop_point->gimbal_yaw_motor.rate_set);
-				if(fabs(gimbal_control_loop_point->gimbal_yaw_motor.rate - gimbal_control_loop_point->gimbal_yaw_motor.rate_set) <= 1.3)
-			gimbal_control_loop_point->gimbal_yaw_motor.give_current = 0;
-	}
+        gimbal_motor_t *yaw = &g->gimbal_yaw_motor;
+        float cmd = yaw_stick_rate(g->gimbal_remote_point->rc.ch[0], YAW_DIR * YAW_SENSITIVITY / 0.003f);
+        float spin = g->gimbal_mode == GIMBAL_SPIN ? chassis_spin_command() : 0.0f;
+        yaw_step(&yaw_ctrl, &g->gimbal_yaw_motor_imu_angle_pid, &g->gimbal_yaw_motor_imu_speed_pid,
+                 &sample, HAL_GetTick(), cmd, spin, yaw->rate);
+        yaw->rate_set = g->gimbal_yaw_motor_imu_speed_pid.set;
+        yaw->imu_angle_set = yaw->imu_accumulation + yaw_ctrl.lead;
+        yaw->give_current = yaw_ctrl.output;
+    }
+    else
+    {
+        /* Navigation has no yaw controller here. Never replay an old command. */
+        g->gimbal_yaw_motor.give_current = 0;
+    }
 
 	gimbal_control_loop_point->gimbal_pitch_motor.rate_set = PID_calc(&gimbal_control_loop_point->gimbal_pitch_motor_angle_pid,
 																	 gimbal_control_loop_point->gimbal_pitch_motor.angle,

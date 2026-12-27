@@ -66,4 +66,6 @@ chassis_task\chassis_task.o: ../components/algorithm/Include/arm_math.h
 chassis_task\chassis_task.o: ../Drivers/CMSIS/Include/core_cm4.h
 chassis_task\chassis_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\string.h
 chassis_task\chassis_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\math.h
+chassis_task\chassis_task.o: ..\application\yaw_control.h
+chassis_task\chassis_task.o: ..\application\yaw_config.h
 chassis_task\chassis_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h

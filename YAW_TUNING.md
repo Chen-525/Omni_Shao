@@ -1,0 +1,32 @@
+# 哨兵 Yaw 控制与待标定项
+
+适用 FOLLOW_YAW、SPIN。常规编码器模式和 Pitch 保留旧控制器。导航没有专用 Yaw 控制器，输出零。单板 CAN1 仍用 0x1FF 的字节 2、3，Yaw 反馈 0x206。所有新增调整项在 application/yaw_config.h。VOFA 沿用原配置。
+
+## 时序和观测
+
+- HIPNUC 每次 CRC 正确后记录 HAL 毫秒时间，随后更新帧号。云台任务每 3 ms 读一次一致快照。新帧更新角度环，默认电机速度环、输出滤波和 CAN 仍每 3 ms 更新。切模式及恢复首帧对齐目标并清零输出。IMU 超时 50 ms 时清空该模式的 Yaw 控制器并输出零，Pitch 和底盘没有 IMU 超时联停。DBUS 报错进入 NO_MOVE。
+- 在 Keil Watch 查看 yaw_ctrl.active、period_ms、updates、missed、stick、lead、rate_set、feedback、base、friction、output（均以 yaw_ctrl. 为前缀）。100 Hz 时 period_ms 约 10，持续运行 1 秒 updates 应增加约 100。missed 表示任务跳过的有效帧，串口坏帧看 imu_hipnuc_data.crc_err_cnt。切模式或超时清空控制器计数。
+- 当前帧长 66 字节，115200 8N1，理论上限 115200 / 660 ≈ 174.5 帧/秒。125 Hz 对应 8 ms，算法自动跟随。200 Hz 要先改传输方案；软串口中断时序和负载也要验证。滤波频率按 3 ms 输出周期计算，无需随 IMU 帧率手改系数。
+- PID 使用原工程 3 ms 离散增益，积分乘 dt/0.003，差分乘 0.003/dt。角度为 rad，角速度为 rad/s。参考车的 rpm、电流命令和本车量纲不同。满杆沿用原灵敏度约 5 rad/s。摇杆整形、速度前馈、超前限幅及位置死区已启用，位置积分与微分沿用本车零值。
+
+## 待填参数
+
+| 参数 | 填写依据 | 初始状态 |
+|---|---|---|
+| YAW_SPIN_SCALE | 云台相对底盘固定条件下测得的底盘世界角速度 / 同时刻底盘 wz_set，带符号。检查正负方向，避免用自由云台角速度代替底盘角速度。 | 0 关闭 |
+| YAW_FRIC_CMD / YAW_FRIC_RAMP | 本车 0x1FF 命令幅值与过渡带 rad/s。按摇杆世界速度减去底盘估计速度计算。 | 两项均为 0 |
+| YAW_GYRO_SIGN / YAW_GYRO_KP | 对照展开后的 Yaw 变化率和 gyro_z，确认轴向、符号和比例，再填 ±1 与单独标定的正增益。非零符号但 Kp 未填时输出零。 | 0 使用电机反馈 |
+| YAW_NOTCH_HZ / YAW_NOTCH_Q | 本车共振中心频率、中心频率与带宽之比 | 频率 0 旁路 |
+| YAW_LOWPASS_HZ | 根据本车闭环延迟和噪声谱选择截止频率 | 0 旁路 |
+
+电机反馈模式将底盘估计速度从世界速度目标中扣除；陀螺仪反馈模式只将它用于摩擦前馈，避免重复扣除。底盘指令在打滑、堵转和加减速时可能偏离实际速度。没有独立底盘 IMU，默认不猜测比例。100 Hz 采样无法区分 50 Hz 以上的真实振动与混叠，参考车的 35 Hz 和 18 Hz 未写入运行配置。
+
+## 离线回归
+
+在项目根目录使用 GCC 编译 tests/yaw_test.c，包含路径为 application 和 components/controller。再加 -DTEST_GYRO 构建第二次。测试使用独立的模拟参数，不参与 Keil 固件编译。覆盖摇杆端点、角度回绕、重复帧、10 ms 切换 8 ms、超时、跳帧、计数器回绕、无效值、前馈和滤波稳态。离线测试不能验证实际闭环稳定性。
+
+## 直驱哨兵实车记录与双轴啸叫诊断
+
+Yaw 为 GM6020 直驱，无同步带。HIPNUC 在云台，无底盘 IMU。未确认电流模式，沿用 0x1FF。底盘指令 +4 时暂估俯视顺时针 1 圈/秒，按逆时针为正估算比例 -1.5708，保存在 YAW_SPIN_ESTIMATE，未参与输出。需要实测周期和正方向。两轴都有啸叫，先记录静止保持时的反馈，暂不沿用步兵的陷波中心。
+
+Keil Watch 写 gimbal_capture_request = 1，等待 gimbal_capture_count 到 512。gimbal_trace 保留约 1.536 秒的控制记录，下一次触发才覆盖。每条为 ms、mode 两个 uint32，随后为 yaw_set、yaw_rate、yaw_cmd、pitch_set、pitch_rate、pitch_cmd 六个 float，共 32 字节，小端。set 为速度目标，rate 为电机反馈（rad/s），cmd 为控制输出命令，非实测电流。停机模式下 set 可能保留历史值。可从 Keil 保存整个 gimbal_trace 数组的 0x4000 字节为二进制。用 ms 检查间隔；3 ms 采样只能分析低于约 167 Hz 的控制波动，不能直接确定音频啸叫频率。

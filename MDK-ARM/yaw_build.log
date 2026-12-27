@@ -1,0 +1,26 @@
+*** Using Compiler 'V5.06 update 7 (build 960)', folder: 'D:\stm32\ARM\ARMCC\Bin'
+Build target 'chassis_task'
+compiling yaw_control.c...
+compiling chassis_task.c...
+..\application\gimbal_task.h(102): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\application\chassis_task.h(17): warning:  #47-D: incompatible redefinition of macro "PI"  (declared at line 326 of "../components/algorithm/Include/arm_math.h")
+  #define PI  									3.1415926535
+..\application\chassis_task.c(97): warning:  #188-D: enumerated type mixed with another type
+  	chassis_mode_set->chassis_mode = get_gimbal_mode();
+..\application\chassis_task.c(170): warning:  #111-D: statement is unreachable
+  		break;
+..\application\chassis_task.c(28): warning:  #177-D: function "chassis_speed_set"  was declared but never referenced
+  static void chassis_speed_set(chassis_move_t *chassis_speed_set);
+..\application\chassis_task.c: 5 warnings, 0 errors
+compiling gimbal_task.c...
+..\application\gimbal_task.h(102): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\application\gimbal_task.c(140): warning:  #513-D: a value of type "const volatile RC_ctrl_t *" cannot be assigned to an entity of type "const RC_ctrl_t *"
+      gimbal_init_point->gimbal_remote_point = get_remote_control_point();
+..\application\gimbal_task.c: 2 warnings, 0 errors
+linking...
+Program Size: Code=67576 RO-data=1488 RW-data=560 ZI-data=64352  
+FromELF: creating hex file...
+"chassis_task\chassis_task.axf" - 0 Error(s), 7 Warning(s).
+Build Time Elapsed:  00:00:03

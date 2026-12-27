@@ -21,6 +21,7 @@
   */
 
 #include "IMU_HIPNUC.h"
+#include "main.h"
 #include "bsp_soft_uart.h"
 #include "cmsis_os.h"
 #include <string.h>
@@ -107,6 +108,7 @@ static void hipnuc_parse_frame(void)
     imu_hipnuc_data.quat[3] = hipnuc_get_f32(p + IMU_HIPNUC_OFF_QUAT + 12);
 
     imu_hipnuc_data.data_valid = 1;
+    imu_hipnuc_data.last_frame_ms = HAL_GetTick();
     imu_hipnuc_data.frame_cnt++;
 }
 

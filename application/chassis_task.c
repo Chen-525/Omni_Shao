@@ -1,4 +1,5 @@
 #include "chassis_task.h"
+#include "yaw_control.h"
 #include "can_receive.h"
 #include "cmsis_os.h"
 #include "remote_control.h"
@@ -30,6 +31,11 @@ static void chassis_mode_set(chassis_move_t *chassis_mode_set);
 static void chassis_set_ctrl(chassis_move_t *chassis_set_ctrl);
 
 volatile fp32 y;
+
+fp32 chassis_spin_command(void)
+{
+    return chassis_move.chassis_mode == CHASSIS_SPIN ? chassis_move.wz_set : 0.0f;
+}
 
 void chassis_task(void const *argument)
 {

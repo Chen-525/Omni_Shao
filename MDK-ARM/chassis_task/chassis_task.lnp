@@ -31,6 +31,7 @@
 "chassis_task\led_flow_task.o"
 "chassis_task\remote_control.o"
 "chassis_task\test_task.o"
+"chassis_task\yaw_control.o"
 "chassis_task\gimbal_task.o"
 "chassis_task\shoot_task.o"
 "chassis_task\imu_hipnuc.o"

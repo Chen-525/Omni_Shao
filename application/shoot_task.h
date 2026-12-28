@@ -22,7 +22,7 @@
 #define TRIGGER_CELL                8
 
 #define FRIC_ON_MS				500     //ms
-#define SHOOT_FREQUENCY			3     //HZ
+#define SHOOT_FREQUENCY			10     //HZ
 
 typedef enum
 {

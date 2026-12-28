@@ -7,16 +7,16 @@
 #include "arm_math.h"
 #include "usart_receive.h"
 
-#define M3508_MOTOR_SPEED_PID_KP 						15000.0f
+#define M3508_MOTOR_SPEED_PID_KP 						20000.0f
 #define M3508_MOTOR_SPEED_PID_KI 						0.00f
 #define M3508_MOTOR_SPEED_PID_KD		  		  0.0f
 #define M3508_MOTOR_SPEEED_PID_MAX_OUT 				25000.0f
-#define M3508_MOTOR_SPEEED_PID_MAX_IOUT 		00.00  
+#define M3508_MOTOR_SPEEED_PID_MAX_IOUT 		0.00  
 
-#define    CHASSIS_FOLLOW_YAW_PID_KP				0.8f
+#define    CHASSIS_FOLLOW_YAW_PID_KP				1.0f
 #define    CHASSIS_FOLLOW_YAW_PID_KI				0.0f
-#define    CHASSIS_FOLLOW_YAW_PID_KD				0.0f
-#define    CHASSIS_FOLLOW_YAW_PID_MAX_OUT			40.0f
+#define    CHASSIS_FOLLOW_YAW_PID_KD				0.2f
+#define    CHASSIS_FOLLOW_YAW_PID_MAX_OUT			5.0f
 #define    CHASSIS_FOLLOW_YAW_PID_MAX_IOUT		0.0f
 
 

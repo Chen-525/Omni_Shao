@@ -28,6 +28,7 @@
 #define YAW_CAN	hcan1
 #define PITCH_CAN	hcan2
 #define SHOOT_CAN	hcan2
+//#define SHOOT_CAN	hcan1
 /* CAN send and receive ID */
 typedef enum
 {

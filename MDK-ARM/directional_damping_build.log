@@ -1,0 +1,14 @@
+*** Using Compiler 'V5.06 update 7 (build 960)', folder: 'D:\stm32\ARM\ARMCC\Bin'
+Build target 'chassis_task'
+compiling yaw_control.c...
+compiling gimbal_task.c...
+..\application\gimbal_task.h(102): warning:  #1-D: last line of file ends without a newline
+  #endif
+..\application\gimbal_task.c(154): warning:  #513-D: a value of type "const volatile RC_ctrl_t *" cannot be assigned to an entity of type "const RC_ctrl_t *"
+      gimbal_init_point->gimbal_remote_point = get_remote_control_point();
+..\application\gimbal_task.c: 2 warnings, 0 errors
+linking...
+Program Size: Code=69396 RO-data=1484 RW-data=564 ZI-data=64412  
+FromELF: creating hex file...
+"chassis_task\chassis_task.axf" - 0 Error(s), 2 Warning(s).
+Build Time Elapsed:  00:00:03

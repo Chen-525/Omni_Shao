@@ -75,6 +75,7 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)//CAN�жϻص�
 				case CAN_3508_M1_ID:
 					get_motor_measure(&motor_chassis[0], rx_data);
 					break;
+				
 				case CAN_3508_M2_ID:
 					get_motor_measure(&motor_chassis[1], rx_data);
 					break;

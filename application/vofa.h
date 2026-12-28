@@ -13,7 +13,8 @@
 void vofa_task(void const *argument);
 void vofa_yaw_sample(float actual, float target, float set, float rate,
                      float output, float stick, float mode, float feedback,
-                     float gyro_z, float chassis_rate);
+                     float gyro_z, float chassis_rate,
+                     float release_active, float release_damp);
 void vofa_justfloat_output(const float *data, uint8_t num, UART_HandleTypeDef *huart);
 
 #endif

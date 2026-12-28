@@ -34,13 +34,14 @@ void vofa_justfloat_output(const float *data, uint8_t num, UART_HandleTypeDef *h
         ++vofa_tx_fail;
 }
 
-/* CH7..17: Yaw control telemetry. CH18..20 expose the spin observer. */
-static float yaw_data[14];
+/* CH7..20 为 Yaw 控制数据，CH21..22 为松杆制动观测数据。 */
+static float yaw_data[16];
 static uint8_t have_sample;
 
 void vofa_yaw_sample(float actual, float target, float set, float rate,
                      float output, float stick, float mode, float feedback,
-                     float gyro_z, float chassis_rate)
+                     float gyro_z, float chassis_rate,
+                     float release_active, float release_damp)
 {
     yaw_data[0] = actual * VOFA_RAD_TO_DEG;
     yaw_data[1] = target * VOFA_RAD_TO_DEG;
@@ -57,6 +58,8 @@ void vofa_yaw_sample(float actual, float target, float set, float rate,
     yaw_data[11] = chassis_rate * VOFA_RAD_TO_DEG;
     yaw_data[12] = gyro_z * VOFA_RAD_TO_DEG;
     yaw_data[13] = rate * VOFA_RAD_TO_DEG;
+    yaw_data[14] = release_active;
+    yaw_data[15] = release_damp;
     have_sample = 1;
 }
 
@@ -66,7 +69,7 @@ void vofa_task(void const *argument)
     const volatile IMU_HIPNUC_data_t *imu = get_IMU_HIPNUC_data_point();
     const volatile gimbal_para_t *gimbal = get_gimbal_para_point();
     uint32_t frame;
-    float data[21];
+    float data[23];
     (void)argument;
     MX_USART1_UART_Init();  /* PA9 TX, 115200 8N1 */
     wake = xTaskGetTickCount();

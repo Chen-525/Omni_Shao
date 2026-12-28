@@ -61,16 +61,16 @@ gimbal_para_t gimbal_para;
 #define GIMBAL_YAW_MOTOR_ECD_ANGLE_PID_MAX_OUT	    	5000.0f
 #define GIMBAL_YAW_MOTOR_ECD_ANGLE_PID_MAX_IOUT		0.0f
 
-#define GIMBAL_PITCH_MOTOR_SPEED_PID_KP				3500.0f
+#define GIMBAL_PITCH_MOTOR_SPEED_PID_KP				350.0f
 #define GIMBAL_PITCH_MOTOR_SPEED_PID_KI				0.0f
-#define GIMBAL_PITCH_MOTOR_SPEED_PID_KD	 	     	100.0f
+#define GIMBAL_PITCH_MOTOR_SPEED_PID_KD	 	     	00.0f
 #define GIMBAL_PITCH_MOTOR_SPEED_PID_MAX_OUT	    	16000.0f
 #define GIMBAL_PITCH_MOTOR_SPEED_PID_MAX_IOUT		00.0f
 
-#define GIMBAL_PITCH_MOTOR_ANGLE_PID_KP				27.0f
-#define GIMBAL_PITCH_MOTOR_ANGLE_PID_KI				0.9f	
+#define GIMBAL_PITCH_MOTOR_ANGLE_PID_KP				25.0f
+#define GIMBAL_PITCH_MOTOR_ANGLE_PID_KI				0.8f	
 #define GIMBAL_PITCH_MOTOR_ANGLE_PID_KD	 	     	0.7f
-#define GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_OUT	    	5000.0f
+#define GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_OUT	   500.0f
 #define GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_IOUT		5.0
 
 static void gimbal_init(gimbal_para_t *gimbal_init_point);
@@ -115,7 +115,11 @@ void gimbal_task(void const *argument)
                             gimbal_para.gimbal_remote_point->rc.ch[0],
                             gimbal_para.gimbal_mode,
                             (float)yaw->gimbal_motor_point->given_current,
-                            sample.gyro_z, yaw_ctrl.base);
+                            sample.gyro_z, yaw_ctrl.base,
+                            gimbal_para.gimbal_mode == GIMBAL_SPIN
+                                ? (float)yaw_ctrl.release_active : 0.0f,
+                            gimbal_para.gimbal_mode == GIMBAL_SPIN
+                                ? yaw_ctrl.release_damp : 0.0f);
         }
         if(gimbal_para.gimbal_mode != GIMBAL_NO_MOVE)
         {
@@ -144,9 +148,13 @@ void gimbal_init(gimbal_para_t *gimbal_init_point)
 	fp32 gimbal_pitch_motor_speed_kp_ki_kd[3] = {GIMBAL_PITCH_MOTOR_SPEED_PID_KP, GIMBAL_PITCH_MOTOR_SPEED_PID_KI, GIMBAL_PITCH_MOTOR_SPEED_PID_KD};
 	fp32 gimbal_pitch_motor_angle_kp_ki_kd[3] = {GIMBAL_PITCH_MOTOR_ANGLE_PID_KP, GIMBAL_PITCH_MOTOR_ANGLE_PID_KI, GIMBAL_PITCH_MOTOR_ANGLE_PID_KD};
 
-    const fp32 angle_gains[3] = {YAW_POS_KP, YAW_POS_KI, YAW_POS_KD};
+    const fp32 angle_gains[3] = {GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KP,
+                                 GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KI,
+                                 GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_KD};
 #if YAW_GYRO_SIGN == 0
-    const fp32 rate_gains[3] = {YAW_MOTOR_KP, YAW_MOTOR_KI, YAW_MOTOR_KD};
+    const fp32 rate_gains[3] = {GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KP,
+                                GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KI,
+                                GIMBAL_YAW_MOTOR_IMU_SPEED_PID_KD};
 #else
     const fp32 rate_gains[3] = {YAW_GYRO_KP, YAW_GYRO_KI, YAW_GYRO_KD};
 #endif
@@ -163,8 +171,12 @@ void gimbal_init(gimbal_para_t *gimbal_init_point)
 	PID_init(&gimbal_init_point->gimbal_pitch_motor_speed_pid, PID_POSITION, gimbal_pitch_motor_speed_kp_ki_kd, GIMBAL_PITCH_MOTOR_SPEED_PID_MAX_OUT, GIMBAL_PITCH_MOTOR_SPEED_PID_MAX_IOUT);
 	PID_init(&gimbal_init_point->gimbal_pitch_motor_angle_pid, PID_POSITION, gimbal_pitch_motor_angle_kp_ki_kd, GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_OUT, GIMBAL_PITCH_MOTOR_ANGLE_PID_MAX_IOUT);
 
-	PID_init(&gimbal_init_point->gimbal_yaw_motor_imu_speed_pid, PID_POSITION, rate_gains, YAW_OUT_LIMIT, YAW_RATE_I_LIMIT);
-	PID_init(&gimbal_init_point->gimbal_yaw_motor_imu_angle_pid, PID_POSITION, angle_gains, YAW_RATE_LIMIT, YAW_POS_I_LIMIT);
+    PID_init(&gimbal_init_point->gimbal_yaw_motor_imu_speed_pid, PID_POSITION, rate_gains,
+             GIMBAL_YAW_MOTOR_IMU_SPEED_PID_MAX_OUT,
+             GIMBAL_YAW_MOTOR_IMU_SPEED_PID_MAX_IOUT);
+    PID_init(&gimbal_init_point->gimbal_yaw_motor_imu_angle_pid, PID_POSITION, angle_gains,
+             GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_OUT,
+             GIMBAL_YAW_MOTOR_IMU_ANGLE_PID_MAX_IOUT);
 
     gimbal_init_point->gimbal_yaw_motor.angle_set = GIMBAL_YAW_START_ANGLE;
 	gimbal_init_point->gimbal_pitch_motor.angle_set = GIMBAL_PITCH_START_ANGLE;

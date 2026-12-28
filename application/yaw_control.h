@@ -18,6 +18,8 @@ typedef struct {
     uint32_t frame, ms, updates, missed, period_ms;
     uint8_t active;
     float target, lead, stick, base, rate_set, feedback, friction, output;
+    float release_damp;
+    uint8_t release_active;
     yaw_filter_t notch, lowpass;
 } yaw_state_t;
 

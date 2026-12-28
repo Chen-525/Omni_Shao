@@ -27,7 +27,7 @@ float yaw_stick_rate(float channel, float max_rate)
     return max_rate * u * (1.0f - YAW_RC_EXPO + YAW_RC_EXPO * u * u);
 }
 
-/* Coefficients for the fixed output cadence, never the sensor cadence. */
+/* 滤波器系数按固定的输出周期计算，不随传感器帧率改变。 */
 static void configure(yaw_filter_t *f, float hz, float q, int notch)
 {
     float w, c, a, k;
@@ -58,7 +58,7 @@ void yaw_reset(yaw_state_t *s, pid_type_def *pos, pid_type_def *rate)
     PID_clear(rate);
 }
 
-/* Scale I and D relative to the original 3 ms tuning. */
+/* 相对原有 3 ms 参数，按实际采样间隔缩放积分项和微分项。 */
 static float step_pid(pid_type_def *p, float err, float dt, int integrate)
 {
     float scale = dt / 0.003f;
@@ -114,7 +114,7 @@ void yaw_step(yaw_state_t *s, pid_type_def *pos, pid_type_def *rate,
         {
             float delta = s->stick * dt;
             float offset = wrap(s->target - pos->fdb);
-            /* Limit further stick lead, never move the reference with the base. */
+            /* 限制摇杆继续带来的超前量，目标角不随底盘自转移动。 */
             if (stick_rate == 0.0f)
             {
                 s->stick = 0.0f;
@@ -145,24 +145,34 @@ void yaw_step(yaw_state_t *s, pid_type_def *pos, pid_type_def *rate,
 
     if (in->spinning)
     {
-        /* Hold world heading directly. This rejects chassis rotation without
-         * estimating it from encoder/IMU angle differences. Update at IMU rate. */
+        /* 直接保持世界系朝向，不通过编码器与 IMU 角度差估算底盘转动。
+         * 控制量按 IMU 新帧更新。 */
         rate->set = s->rate_set;
         rate->fdb = s->feedback = YAW_SPIN_GYRO_SIGN * in->gyro_z;
         err = dead(rate->set - rate->fdb, YAW_SPIN_RATE_DEAD);
+        s->release_active = (stick_rate == 0.0f &&
+                             YAW_SPIN_BASE_SIGN * rate->fdb > YAW_SPIN_RATE_DEAD);
+        s->release_damp = s->release_active
+                        ? -YAW_SPIN_RELEASE_DAMP * rate->fdb : 0.0f;
         if (new_imu_frame)
         {
             rate->error[1] = rate->error[0];
             rate->error[0] = err;
             rate->Pout = YAW_SPIN_RATE_KP * err;
             rate->Iout = 0.0f;
-            rate->Dout = 0.0f;
-            rate->out = clip(rate->Pout, YAW_OUT_LIMIT);
+            /* 波形显示云台沿底盘自转方向运动时过冲更大。
+             * 该方向使用 gyro 反馈增加与角速度成比例的制动，不依赖摇杆符号。 */
+            rate->Dout = YAW_SPIN_BASE_SIGN * rate->fdb > YAW_SPIN_RATE_DEAD
+                       ? -YAW_SPIN_SAME_DIR_DAMP * rate->fdb : 0.0f;
+            rate->Dout += s->release_damp;
+            rate->out = clip(rate->Pout + rate->Dout, YAW_OUT_LIMIT);
         }
         relative = 0.0f;
     }
     else
     {
+        s->release_active = 0;
+        s->release_damp = 0.0f;
 #if YAW_GYRO_SIGN == 0
         rate->set = s->rate_set;
         rate->fdb = s->feedback = motor_rate;

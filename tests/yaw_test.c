@@ -109,7 +109,14 @@ int main(void)
     }
     assert(s.target == 3.12f && s.rate_set < 0);
     assert(fabsf(rate.fdb-YAW_SPIN_GYRO_SIGN*6.28f) < 0.01f);
+    assert(s.release_active && fabsf(s.release_damp + YAW_SPIN_RELEASE_DAMP * 6.28f) < 0.01f);
+    assert(fabsf(rate.Dout + (YAW_SPIN_SAME_DIR_DAMP + YAW_SPIN_RELEASE_DAMP) * 6.28f) < 0.01f);
     assert(rate.out < 0);
+    /* 摇杆仍在给运动指令时只保留常规方向阻尼，不触发松杆制动。 */
+    in.ms += 10;
+    ++in.frame;
+    yaw_step(&s,&pos,&rate,&in,in.ms,1.0f,0);
+    assert(!s.release_active && s.release_damp == 0.0f);
     in.gyro_z = -4.0f;
     for (i=0; i<80; ++i)
     {
@@ -120,6 +127,7 @@ int main(void)
     }
     assert(s.target == 3.12f && s.rate_set > 0);
     assert(fabsf(rate.fdb-YAW_SPIN_GYRO_SIGN*(-4.0f)) < 0.01f);
+    assert(!s.release_active && s.release_damp == 0.0f && rate.Dout == 0);
     assert(rate.out > 0);
     /* A disturbance larger than the lead limit cannot drag the setpoint. */
     in.yaw = -2.5f;

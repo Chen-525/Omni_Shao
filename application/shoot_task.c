@@ -37,10 +37,10 @@ void shoot_task(void const *argument)
         shoot_state(&shoot_para);
         shoot_set_control_loop(&shoot_para);
         if (remote_control_allow())
-//        CAN_cmd_shoot(shoot_para.trigger_motor_para.give_current,
-//            shoot_para.fric_motor_para[0].give_current, 
-//            shoot_para.fric_motor_para[1].give_current
-//            );
+        CAN_cmd_shoot(shoot_para.trigger_motor_para.give_current,
+            shoot_para.fric_motor_para[0].give_current, 
+            shoot_para.fric_motor_para[1].give_current
+            );
 				CAN_cmd_shoot(0, 0, 0);
         else
             CAN_cmd_shoot(0, 0, 0);

@@ -1,7 +1,7 @@
 Dependencies for Project 'chassis_task', Target 'chassis_task': (DO NOT MODIFY !)
 CompilerVersion: 5060960::V5.06 update 7 (build 960)::.\ARMCC
 F (startup_stm32f407xx.s)(0x6B2D20D1)(--cpu Cortex-M4.fp.sp -g --apcs=interwork -I ..\\Inc -I ../Drivers/CMSIS/Include-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include--pd "__UVISION_VERSION SETA 532" --pd "_RTE_ SETA 1" --pd "STM32F407xx SETA 1" --pd "_RTE_ SETA 1"--list startup_stm32f407xx.lst --xref -o chassis_task\startup_stm32f407xx.o --depend chassis_task\startup_stm32f407xx.d)
-F (../Src/main.c)(0x6B2FB937)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\main.o --omf_browse chassis_task\main.crf --depend chassis_task\main.d)
+F (../Src/main.c)(0x6B33D50C)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\main.o --omf_browse chassis_task\main.crf --depend chassis_task\main.d)
 I (../Inc/main.h)(0x6B2D20D1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x6B2D20D1)
 I (../Inc/stm32f4xx_hal_conf.h)(0x6B2D20D1)
@@ -70,7 +70,8 @@ I (../application/calibrate_task.h)(0x6B2D20D1)
 I (../application/detect_task.h)(0x6B2D20D1)
 I (../application/INS_task.h)(0x6B2D20D1)
 I (../application/led_flow_task.h)(0x6B2D20D1)
-I (../application/IMU_HIPNUC.h)(0x6B30B24C)
+I (../application/IMU_HIPNUC.h)(0x6B33C4C7)
+I (../application/hipnuc_config.h)(0x6B33C483)
 F (../Src/gpio.c)(0x6B2D20D1)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\gpio.o --omf_browse chassis_task\gpio.crf --depend chassis_task\gpio.d)
 I (../Inc/gpio.h)(0x6B2D20D1)
 I (../Inc/main.h)(0x6B2D20D1)
@@ -110,7 +111,7 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h)(0x6B2D20D1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x6B2D20D1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x6B2D20D1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x6B2D20D1)
-F (../Src/freertos.c)(0x6B2FD00D)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\freertos.o --omf_browse chassis_task\freertos.crf --depend chassis_task\freertos.d)
+F (../Src/freertos.c)(0x6B33C4C7)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\freertos.o --omf_browse chassis_task\freertos.crf --depend chassis_task\freertos.d)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h)(0x6B2D20D1)
 I (D:\stm32\ARM\ARMCC\include\stddef.h)(0x5F63877C)
 I (D:\stm32\ARM\ARMCC\include\stdint.h)(0x5F63877C)
@@ -168,7 +169,7 @@ I (../application/detect_task.h)(0x6B2D20D1)
 I (../application/led_flow_task.h)(0x6B2D20D1)
 I (../application/chassis_task.h)(0x6B30D0AF)
 I (../components/controller/pid.h)(0x6B2D20D1)
-I (../application/CAN_receive.h)(0x6B323C60)
+I (../application/CAN_receive.h)(0x6B33D86C)
 I (../application/remote_control.h)(0x6B2D20D1)
 I (../bsp/boards/bsp_rc.h)(0x6B2D20D1)
 I (../application/usart_receive.h)(0x6B2FC8EA)
@@ -179,7 +180,8 @@ I (../components/algorithm/Include/arm_math.h)(0x6B2D20D1)
 I (D:\stm32\ARM\ARMCC\include\string.h)(0x5F63878A)
 I (D:\stm32\ARM\ARMCC\include\math.h)(0x5F63877C)
 I (../application/shoot_task.h)(0x6B30FCAA)
-I (../application/IMU_HIPNUC.h)(0x6B30B24C)
+I (../application/IMU_HIPNUC.h)(0x6B33C4C7)
+I (../application/hipnuc_config.h)(0x6B33C483)
 I (../application/vofa.h)(0x6B30E367)
 I (../Inc/usart.h)(0x6B2D20D1)
 F (../Src/can.c)(0x6B2D20D1)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\can.o --omf_browse chassis_task\can.crf --depend chassis_task\can.d)
@@ -966,12 +968,12 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6B2D20D1)
 I (../bsp/boards/bsp_buzzer.h)(0x6B2D20D1)
 I (../bsp/boards/bsp_flash.h)(0x6B2D20D1)
-I (..\application\can_receive.h)(0x6B323C60)
+I (..\application\can_receive.h)(0x6B33D86C)
 I (..\application\remote_control.h)(0x6B2D20D1)
 I (../bsp/boards/bsp_rc.h)(0x6B2D20D1)
 I (..\application\INS_task.h)(0x6B2D20D1)
-F (..\application\CAN_receive.c)(0x6B323C60)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\can_receive.o --omf_browse chassis_task\can_receive.crf --depend chassis_task\can_receive.d)
-I (..\application\CAN_receive.h)(0x6B323C60)
+F (..\application\CAN_receive.c)(0x6B33D86C)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\can_receive.o --omf_browse chassis_task\can_receive.crf --depend chassis_task\can_receive.d)
+I (..\application\CAN_receive.h)(0x6B33D86C)
 I (..\application\struct_typedef.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h)(0x6B2D20D1)
@@ -1080,7 +1082,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6B2D20D1)
 I (../components/controller/pid.h)(0x6B2D20D1)
-I (..\application\CAN_receive.h)(0x6B323C60)
+I (..\application\CAN_receive.h)(0x6B33D86C)
 I (..\application\remote_control.h)(0x6B2D20D1)
 I (../bsp/boards/bsp_rc.h)(0x6B2D20D1)
 I (..\application\usart_receive.h)(0x6B2FC8EA)
@@ -1391,7 +1393,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6B2D20D1)
 I (..\application\struct_typedef.h)(0x6B2D20D1)
-I (..\application\can_receive.h)(0x6B323C60)
+I (..\application\can_receive.h)(0x6B33D86C)
 I (../components/controller/pid.h)(0x6B2D20D1)
 I (..\application\remote_control.h)(0x6B2D20D1)
 I (../bsp/boards/bsp_rc.h)(0x6B2D20D1)
@@ -1400,13 +1402,14 @@ I (../components/algorithm/user_lib.h)(0x6B2D20D1)
 I (../components/algorithm/Include/arm_math.h)(0x6B2D20D1)
 I (D:\stm32\ARM\ARMCC\include\string.h)(0x5F63878A)
 I (D:\stm32\ARM\ARMCC\include\math.h)(0x5F63877C)
-I (..\application\IMU_HIPNUC.h)(0x6B30B24C)
+I (..\application\IMU_HIPNUC.h)(0x6B33C4C7)
+I (..\application\hipnuc_config.h)(0x6B33C483)
 I (..\application\yaw_control.h)(0x6B30E366)
 I (..\application\yaw_config.h)(0x6B30ED41)
 I (..\application\startup_guard.h)(0x6B30BFC6)
 I (..\application\vofa.h)(0x6B30E367)
 I (../Inc/usart.h)(0x6B2D20D1)
-F (..\application\shoot_task.c)(0x6B33B2AD)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\shoot_task.o --omf_browse chassis_task\shoot_task.crf --depend chassis_task\shoot_task.d)
+F (..\application\shoot_task.c)(0x6B33D8B5)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\shoot_task.o --omf_browse chassis_task\shoot_task.crf --depend chassis_task\shoot_task.d)
 I (..\application\shoot_task.h)(0x6B30FCAA)
 I (..\application\remote_control.h)(0x6B2D20D1)
 I (..\application\struct_typedef.h)(0x6B2D20D1)
@@ -1463,16 +1466,17 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6B2D20D1)
-I (..\application\can_receive.h)(0x6B323C60)
+I (..\application\can_receive.h)(0x6B33D86C)
 I (../components/controller/pid.h)(0x6B2D20D1)
 I (..\application\INS_task.h)(0x6B2D20D1)
 I (../components/algorithm/user_lib.h)(0x6B2D20D1)
 I (../components/algorithm/Include/arm_math.h)(0x6B2D20D1)
 I (D:\stm32\ARM\ARMCC\include\string.h)(0x5F63878A)
 I (D:\stm32\ARM\ARMCC\include\math.h)(0x5F63877C)
-F (..\application\IMU_HIPNUC.c)(0x6B30B24C)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\imu_hipnuc.o --omf_browse chassis_task\imu_hipnuc.crf --depend chassis_task\imu_hipnuc.d)
-I (..\application\IMU_HIPNUC.h)(0x6B30B24C)
+F (..\application\IMU_HIPNUC.c)(0x6B33C55B)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\imu_hipnuc.o --omf_browse chassis_task\imu_hipnuc.crf --depend chassis_task\imu_hipnuc.d)
+I (..\application\IMU_HIPNUC.h)(0x6B33C4C7)
 I (..\application\struct_typedef.h)(0x6B2D20D1)
+I (..\application\hipnuc_config.h)(0x6B33C483)
 I (../Inc/main.h)(0x6B2D20D1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h)(0x6B2D20D1)
 I (../Inc/stm32f4xx_hal_conf.h)(0x6B2D20D1)
@@ -1510,7 +1514,7 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h)(0x6B2D20D1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h)(0x6B2D20D1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x6B2D20D1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x6B2D20D1)
-I (../bsp/boards/bsp_soft_uart.h)(0x6B2FB929)
+I (..\application\hipnuc_edges.h)(0x6B33C55A)
 I (../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h)(0x6B2D20D1)
 I (../Inc/FreeRTOSConfig.h)(0x6B2D20D1)
@@ -1526,7 +1530,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6B2D20D1)
 I (D:\stm32\ARM\ARMCC\include\string.h)(0x5F63878A)
-F (..\application\vofa.c)(0x6B30E99F)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\vofa.o --omf_browse chassis_task\vofa.crf --depend chassis_task\vofa.d)
+F (..\application\vofa.c)(0x6B33C4C7)(--c99 -c --cpu Cortex-M4.fp.sp -g -O0 --apcs=interwork --split_sections -I ../Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc -I ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy -I ../Middlewares/Third_Party/FreeRTOS/Source/include -I ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS -I ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F -I ../Drivers/CMSIS/Device/ST/STM32F4xx/Include -I ../Drivers/CMSIS/Include -I ../bsp/boards -I ../application -I ../components/algorithm -I ../components/algorithm/Include -I ../components/controller -I ../components/devices-I.\RTE\_chassis_task-ID:\stm32\ARM\CMSIS\5.7.0\CMSIS\Core\Include-ID:\stm32\Keil\STM32F4xx_DFP\2.17.1\Drivers\CMSIS\Device\ST\STM32F4xx\Include-D__UVISION_VERSION="532" -D_RTE_ -DSTM32F407xx -D_RTE_ -DUSE_HAL_DRIVER -DSTM32F407xx -DUSE_HAL_DRIVER -DSTM32F407xx -DARM_MATH_CM4 -D__FPU_USED="1U" -D__FPU_PRESENT="1U" -D__CC_ARM -DARM_MATH_MATRIX_CHECK -DARM_MATH_ROUNDING-o chassis_task\vofa.o --omf_browse chassis_task\vofa.crf --depend chassis_task\vofa.d)
 I (..\application\vofa.h)(0x6B30E367)
 I (D:\stm32\ARM\ARMCC\include\stdint.h)(0x5F63877C)
 I (../Inc/usart.h)(0x6B2D20D1)
@@ -1568,7 +1572,8 @@ I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h)(0x6B2D20D1)
 I (../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h)(0x6B2D20D1)
 I (..\application\usart_receive.h)(0x6B2FC8EA)
 I (..\application\struct_typedef.h)(0x6B2D20D1)
-I (..\application\IMU_HIPNUC.h)(0x6B30B24C)
+I (..\application\IMU_HIPNUC.h)(0x6B33C4C7)
+I (..\application\hipnuc_config.h)(0x6B33C483)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h)(0x6B2D20D1)
 I (../Inc/FreeRTOSConfig.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h)(0x6B2D20D1)
@@ -1585,7 +1590,7 @@ I (../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/queue.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/semphr.h)(0x6B2D20D1)
 I (../Middlewares/Third_Party/FreeRTOS/Source/include/event_groups.h)(0x6B2D20D1)
-I (..\application\can_receive.h)(0x6B323C60)
+I (..\application\can_receive.h)(0x6B33D86C)
 I (../components/controller/pid.h)(0x6B2D20D1)
 I (..\application\remote_control.h)(0x6B2D20D1)
 I (../bsp/boards/bsp_rc.h)(0x6B2D20D1)

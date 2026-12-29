@@ -76,7 +76,7 @@ void vofa_task(void const *argument)
 
     for (;;)
     {
-        /* Retry if the TIM4 ISR updated the IMU during the snapshot. */
+        /* 读取期间若 TIM7 更新了 IMU 数据，则重新取样。 */
         do
         {
             frame = imu->frame_cnt;

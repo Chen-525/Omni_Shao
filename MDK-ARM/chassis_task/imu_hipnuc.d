@@ -1,6 +1,7 @@
 chassis_task\imu_hipnuc.o: ..\application\IMU_HIPNUC.c
 chassis_task\imu_hipnuc.o: ..\application\IMU_HIPNUC.h
 chassis_task\imu_hipnuc.o: ..\application\struct_typedef.h
+chassis_task\imu_hipnuc.o: ..\application\hipnuc_config.h
 chassis_task\imu_hipnuc.o: ../Inc/main.h
 chassis_task\imu_hipnuc.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 chassis_task\imu_hipnuc.o: ../Inc/stm32f4xx_hal_conf.h
@@ -39,7 +40,7 @@ chassis_task\imu_hipnuc.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi
 chassis_task\imu_hipnuc.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 chassis_task\imu_hipnuc.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 chassis_task\imu_hipnuc.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
-chassis_task\imu_hipnuc.o: ../bsp/boards/bsp_soft_uart.h
+chassis_task\imu_hipnuc.o: ..\application\hipnuc_edges.h
 chassis_task\imu_hipnuc.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 chassis_task\imu_hipnuc.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 chassis_task\imu_hipnuc.o: ../Inc/FreeRTOSConfig.h

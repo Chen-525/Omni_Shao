@@ -1,12 +1,14 @@
 # 哨兵 Yaw 控制与待标定项
 
-适用 FOLLOW_YAW、SPIN。常规编码器模式和 Pitch 保留旧控制器。导航没有专用 Yaw 控制器，输出零。单板 CAN1 仍用 0x1FF 的字节 2、3，Yaw 反馈 0x206。所有新增调整项在 application/yaw_config.h。VOFA 沿用原配置。
+适用 FOLLOW_YAW、SPIN。常规编码器模式和 Pitch 保留旧控制器。导航没有专用 Yaw 控制器，输出零。单板 CAN1 仍用 0x1FF 的字节 2、3，Yaw 反馈 0x206。Yaw 参数在 application/yaw_config.h，HIPNUC 接收参数在 application/hipnuc_config.h。VOFA 沿用原配置。
 
 ## 时序和观测
 
 - HIPNUC 每次 CRC 正确后记录 HAL 毫秒时间，随后更新帧号。云台任务每 3 ms 读一次一致快照。新帧更新角度环，默认电机速度环、输出滤波和 CAN 仍每 3 ms 更新。切模式及恢复首帧对齐目标并清零输出。IMU 超时 50 ms 时清空该模式的 Yaw 控制器并输出零，Pitch 和底盘没有 IMU 超时联停。DBUS 报错进入 NO_MOVE。
 - 在 Keil Watch 查看 yaw_ctrl.active、period_ms、updates、missed、stick、lead、rate_set、feedback、base、friction、output（均以 yaw_ctrl. 为前缀）。100 Hz 时 period_ms 约 10，持续运行 1 秒 updates 应增加约 100。missed 表示任务跳过的有效帧，串口坏帧看 imu_hipnuc_data.crc_err_cnt。切模式或超时清空控制器计数。
-- 当前帧长 66 字节，115200 8N1，理论上限 115200 / 660 ≈ 174.5 帧/秒。125 Hz 对应 8 ms，算法自动跟随。200 Hz 要先改传输方案；软串口中断时序和负载也要验证。滤波频率按 3 ms 输出周期计算，无需随 IMU 帧率手改系数。
+- HIPNUC 的 TX 仍接 PE14，保持共地。使用 TIM1_CH4 双边沿输入捕获、DMA2 Stream4 Channel6 和 TIM7，工程时钟为 TIM1 168 MHz、TIM7 84 MHz。HIPNUC 不再调用原来的 TIM4 软串口。
+- 在 application/hipnuc_config.h 修改 HIPNUC_BAUD_RATE 和 HIPNUC_REFRESH_HZ。默认 921600 和 1000，原设置为 115200 和 100。修改后重新编译烧录，模块端需另行设置相同参数及原 66 字节帧格式。8N1 每帧占 660 位，1000 Hz 需要 660000 bit/s。刷新率决定 TIM7 检查间隔（每帧四次，间隔最长 500 微秒）及帧率校验目标。设置 20 Hz 或更低会触及现有 Yaw 的 50 ms 超时。
+- Keil Watch 查看 imu_hipnuc_data.measured_hz（每秒有效帧数）、rate_ok（偏差不超过 5% 为 1）、serial_err_cnt（捕获或解码错误）和 crc_err_cnt。1000 Hz 下控制任务每 3 ms 取最新帧，yaw_ctrl.missed 增长正常。VOFA 仍按 100 Hz 发送，不能用显示帧率判断 IMU 帧率。
 - PID 使用原工程 3 ms 离散增益，积分乘 dt/0.003，差分乘 0.003/dt。角度为 rad，角速度为 rad/s。参考车的 rpm、电流命令和本车量纲不同。满杆沿用原灵敏度约 5 rad/s。摇杆整形、速度前馈、超前限幅及位置死区已启用，位置积分与微分沿用本车零值。
 
 ## 待填参数

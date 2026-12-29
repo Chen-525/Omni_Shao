@@ -218,10 +218,10 @@ void CAN_cmd_shoot(int16_t motor1, int16_t motor2, int16_t motor3)
     shoot_can_send_data[1] = motor1;
     shoot_can_send_data[2] = (motor2 >> 8);
     shoot_can_send_data[3] = motor2;
-    shoot_can_send_data[4] = (motor3 >> 8);
-    shoot_can_send_data[5] = motor3;
-    shoot_can_send_data[6] = 0;
-    shoot_can_send_data[7] = 0;
+    shoot_can_send_data[4] = 0;
+    shoot_can_send_data[5] = 0;
+    shoot_can_send_data[6] = (motor3 >> 8);
+    shoot_can_send_data[7] = motor3;
     HAL_CAN_AddTxMessage(&SHOOT_CAN, &shoot_tx_message, shoot_can_send_data, &send_mail_box);
 }
 

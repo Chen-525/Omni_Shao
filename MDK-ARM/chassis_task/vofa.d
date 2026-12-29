@@ -42,6 +42,7 @@ chassis_task\vofa.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 chassis_task\vofa.o: ..\application\usart_receive.h
 chassis_task\vofa.o: ..\application\struct_typedef.h
 chassis_task\vofa.o: ..\application\IMU_HIPNUC.h
+chassis_task\vofa.o: ..\application\hipnuc_config.h
 chassis_task\vofa.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
 chassis_task\vofa.o: ../Inc/FreeRTOSConfig.h
 chassis_task\vofa.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h

@@ -1,7 +1,7 @@
 /**
   ******************************************************************************
   * @file       IMU_HIPNUC.h
-  * @brief      HIPNUC 陀螺仪数据接收与解析 (软件串口 PE14 RX, 115200/8N1)
+  * @brief      HIPNUC 陀螺仪数据接收与解析 (PE14 输入捕获，8N1)
   *
   * 帧格式 (由实测串口数据逆向确认):
   *   [0..1]   帧头 0x5A 0xA5
@@ -17,7 +17,7 @@
   *   一帧共 6 + 60 = 66 字节。
   *
   * 数据接收方式:
-  *   软串口在接收中断 (TIM4, 优先级 0) 里逐字节回调 hipnuc 状态机,
+  *   TIM1 捕获 PE14 双边沿，DMA 循环搬运，TIM7 定期解码。
   *   每收到一个完整帧立即校验 CRC 并更新 imu_hipnuc_data, 不依赖任务调度。
   *
   * 对外数据指针 (与 INS_task 风格一致):
@@ -32,6 +32,7 @@
 #define IMU_HIPNUC_H
 
 #include "struct_typedef.h"
+#include "hipnuc_config.h"
 
 /* ---- 帧常量 ---- */
 #define IMU_HIPNUC_HEAD1            0x5A
@@ -39,6 +40,9 @@
 #define IMU_HIPNUC_FRAME_OVERHEAD   6       /* 帧头2 + 长度2 + CRC2 */
 #define IMU_HIPNUC_PAYLOAD_LEN      60
 #define IMU_HIPNUC_FRAME_LEN        (IMU_HIPNUC_FRAME_OVERHEAD + IMU_HIPNUC_PAYLOAD_LEN)
+#if HIPNUC_BAUD_RATE < (IMU_HIPNUC_FRAME_LEN * 10U * HIPNUC_REFRESH_HZ)
+#error "HIPNUC baud rate too low for configured frame size and refresh rate"
+#endif
 
 /* ---- 帧内数据偏移 (相对数据段起始, 即整帧偏移 6) ---- */
 #define IMU_HIPNUC_OFF_ACCEL        8
@@ -55,13 +59,16 @@ typedef struct
     fp32 angle[3];       /* 姿态角, rad, [0]=yaw [1]=pitch [2]=roll (与 INS_task 一致) */
     fp32 quat[4];        /* 四元数, [0]=w [1]=x [2]=y [3]=z */
     uint8_t  data_valid; /* 1 = 已解析到至少一帧有效数据 */
-    uint32_t last_frame_ms; /* HAL tick at CRC-valid frame */
+    uint32_t last_frame_ms; /* 最近一次校验通过的时间，单位 ms */
+    uint32_t measured_hz;   /* 最近一个统计周期内每秒有效帧数 */
+    uint8_t  rate_ok;       /* 实测帧率与配置值偏差不超过 5% */
     uint32_t frame_cnt;  /* 有效帧计数 */
+    uint32_t serial_err_cnt; /* 串口解码或捕获出错次数 */
     uint32_t crc_err_cnt;/* CRC 错误计数 */
 } IMU_HIPNUC_data_t;
 
 /**
-  * @brief          模块初始化: 清空数据 + 初始化软件串口 + 注册接收回调
+  * @brief          模块初始化: 清空数据 + 初始化输入捕获和 DMA
   * @param[in]      none
   * @retval         none
   */
@@ -75,7 +82,7 @@ extern void IMU_HIPNUC_init(void);
 extern void IMU_HIPNUC_update(void);
 
 /**
-  * @brief          HIPNUC 任务 (预留, 接收/解析不依赖任务)
+  * @brief          HIPNUC 任务 (统计有效帧率)
   * @param[in]      pvParameters: NULL
   * @retval         none
   */

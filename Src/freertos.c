@@ -155,7 +155,7 @@ void MX_FREERTOS_Init(void) {
 
 
     /* BMI088 INS_task 线程已删除, IMU 数据统一由 IMU_HIPNUC 提供
-       (接收/解析在软串口中断里完成, 该任务只占位) */
+       (TIM7 中断解码，任务统计有效帧率) */
     osThreadDef(imu_hipnuc, IMU_HIPNUC_task, osPriorityNormal, 0, 128);
     imu_hipnuc_handle = osThreadCreate(osThread(imu_hipnuc), NULL);
 	

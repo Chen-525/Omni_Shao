@@ -125,7 +125,7 @@ int main(void)
     delay_init();
     cali_param_init();
     remote_control_init();
-    IMU_HIPNUC_init();      /* 注册逐字节回调 + 初始化软串口 PE14 RX */
+    IMU_HIPNUC_init();      /* PE14 输入捕获及 DMA 接收 */
   /* USER CODE END 2 */
 
   /* Call init function for freertos objects (in freertos.c) */

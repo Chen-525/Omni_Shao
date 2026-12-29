@@ -73,5 +73,6 @@ chassis_task\freertos.o: D:\stm32\ARM\ARMCC\Bin\..\include\math.h
 chassis_task\freertos.o: ../application/shoot_task.h
 chassis_task\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 chassis_task\freertos.o: ../application/IMU_HIPNUC.h
+chassis_task\freertos.o: ../application/hipnuc_config.h
 chassis_task\freertos.o: ../application/vofa.h
 chassis_task\freertos.o: ../Inc/usart.h

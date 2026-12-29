@@ -100,7 +100,7 @@ static void shoot_state(shoot_para_t *shoot_state_point)
 						}
 							break;
         case FRIC_ON:
-            shoot_state_point->fric_motor_para[0].speed_set = FRIC_RATE;
+            shoot_state_point->fric_motor_para[0].speed_set = -FRIC_RATE;
             shoot_state_point->fric_motor_para[1].speed_set = FRIC_RATE;
         switch (shoot_state_point->trigger_state)
         {

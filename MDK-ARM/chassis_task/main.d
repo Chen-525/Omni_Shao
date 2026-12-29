@@ -69,3 +69,4 @@ chassis_task\main.o: ../application/detect_task.h
 chassis_task\main.o: ../application/INS_task.h
 chassis_task\main.o: ../application/led_flow_task.h
 chassis_task\main.o: ../application/IMU_HIPNUC.h
+chassis_task\main.o: ../application/hipnuc_config.h

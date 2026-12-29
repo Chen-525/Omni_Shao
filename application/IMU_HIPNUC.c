@@ -1,34 +1,24 @@
 /**
   ******************************************************************************
   * @file       IMU_HIPNUC.c
-  * @brief      HIPNUC 陀螺仪数据接收与解析 (软件串口 PE14 RX, 115200/8N1)
-  *
-  * 数据流:
-  *   HIPNUC --TX--> PE14(软串口 RX: EXTI14 + TIM4 采样)
-  *     --> TIM4 中断每收完 1 字节调用 IMU_HIPNUC_rx_byte()
-  *     --> 逐字节组帧 (5A A5 / 长度 / CRC16 增量计算 / 数据)
-  *     --> 收满 66 字节立即校验 CRC 并解析, 写入 imu_hipnuc_data
-  *
+  * @brief      PE14 输入捕获，DMA 批量接收 HIPNUC 数据，8N1
   * 帧格式 (实测):
   *   [0..1] 0x5A 0xA5 | [2..3] len=60(LE) | [4..5] CRC16-XMODEM(LE) | [6..65] data
   *   data: +0..7 附加信息(跳过) | +8..19 accel xyz | +20..31 gyro xyz
   *         +32..43 姿态角 pitch, roll, yaw (°) | +44..59 四元数 w,x,y,z
   *
-  * 说明: 接收和解析全部在软串口接收中断中完成, 不依赖 FreeRTOS 任务调度;
-  *       每字节只做一次 CRC 字节递推(8 次移位), 收满一帧时才解析 13 个 float,
-  *       中断耗时 < 2us, 不影响 115200 下一位 8.7us 的采样时序。
   ******************************************************************************
   */
 
 #include "IMU_HIPNUC.h"
 #include "main.h"
-#include "bsp_soft_uart.h"
+#include "hipnuc_edges.h"
 #include "cmsis_os.h"
 #include <string.h>
 
 static IMU_HIPNUC_data_t imu_hipnuc_data;
 
-/* ---- 接收状态机 (只在软串口接收中断里访问) ---- */
+/* ---- 接收状态机 (只在TIM7 中断里访问) ---- */
 static uint8_t  rx_frame[IMU_HIPNUC_FRAME_LEN];
 static uint16_t rx_idx;
 static uint16_t rx_payload_len;
@@ -113,7 +103,7 @@ static void hipnuc_parse_frame(void)
 }
 
 /**
-  * @brief          接收 1 字节 (在软串口 TIM4 中断中调用), 组帧并解析
+  * @brief          接收 1 字节 (在 TIM7 中断中调用), 组帧并解析
   */
 static void IMU_HIPNUC_rx_byte(uint8_t b)
 {
@@ -195,39 +185,130 @@ static void IMU_HIPNUC_rx_byte(uint8_t b)
  *  对外接口
  * ================================================================ */
 
-/**
-  * @brief          模块初始化
-  */
+
+/* PE14 复用 TIM1_CH4，双边沿时间戳由 DMA2 流 4 通道 6 写入环形缓冲区。
+ * TIM7 每帧至少检查四次，间隔上限 500 us，避免计数回绕。 */
+#define EDGE_COUNT 1024U
+#define POLL_US ((HIPNUC_PERIOD_US / 4U < 500U) ? HIPNUC_PERIOD_US / 4U : 500U)
+static volatile uint16_t edges[EDGE_COUNT];
+static uint16_t edge_read;
+static hipnuc_decoder_t decoder;
+
+static void consume_byte(int result, uint8_t byte)
+{
+    if (result > 0) IMU_HIPNUC_rx_byte(byte);
+    else if (result < 0)
+    {
+        ++imu_hipnuc_data.serial_err_cnt;
+        rx_state = 0;
+    }
+}
+
+void TIM7_IRQHandler(void)
+{
+    uint16_t end, now;
+    uint8_t byte = 0;
+    int result;
+    TIM7->SR = 0;
+    /* 先取计数器再读写指针。期间刚到的边沿可能比 now 更新。 */
+    now = (uint16_t)TIM1->CNT;
+    end = (EDGE_COUNT - DMA2_Stream4->NDTR) & (EDGE_COUNT - 1U);
+    if ((TIM1->SR & TIM_SR_CC4OF) || (DMA2->HISR & (DMA_HISR_TEIF4 | DMA_HISR_DMEIF4)))
+    {
+        TIM1->SR = ~TIM_SR_CC4OF;
+        DMA2->HIFCR = DMA_HIFCR_CTEIF4 | DMA_HIFCR_CDMEIF4;
+        decoder.active = 0;
+        edge_read = end;
+        consume_byte(-1, 0);
+        return;
+    }
+    while (edge_read != end)
+    {
+        result = hipnuc_edge(&decoder, edges[edge_read], &byte);
+        edge_read = (edge_read + 1U) & (EDGE_COUNT - 1U);
+        if (result) consume_byte(result, byte);
+    }
+    /* 帧尾没有下一字节的起始沿，经过停止位中心后主动提交。 */
+    if (decoder.active && (uint16_t)(now - decoder.start) < 32768U &&
+        (uint16_t)(now - decoder.start) >= HIPNUC_STOP_TICKS)
+    {
+        result = hipnuc_finish(&decoder, &byte);
+        consume_byte(result, byte);
+    }
+}
+
 void IMU_HIPNUC_init(void)
 {
+    GPIO_InitTypeDef gpio = {0};
     memset(&imu_hipnuc_data, 0, sizeof(imu_hipnuc_data));
     rx_state = 0;
-    rx_idx = 0;
-    rx_payload_len = 0;
-    rx_crc = 0;
+    decoder.active = 0;
+    edge_read = 0;
+    __HAL_RCC_GPIOE_CLK_ENABLE();
+    __HAL_RCC_TIM1_CLK_ENABLE();
+    __HAL_RCC_DMA2_CLK_ENABLE();
+    __HAL_RCC_TIM7_CLK_ENABLE();
+    gpio.Pin = GPIO_PIN_14;
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Pull = GPIO_PULLUP;
+    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    gpio.Alternate = GPIO_AF1_TIM1;
+    HAL_GPIO_Init(GPIOE, &gpio);
 
-    /* 先把回调注册好, 再打开软串口接收中断 */
-    soft_uart_set_rx_callback(IMU_HIPNUC_rx_byte);
-    soft_uart_init();
+    /* 本工程 APB2、APB1 定时器时钟分别为 168 MHz、84 MHz。 */
+    TIM1->PSC = 168000000U / HIPNUC_CAPTURE_HZ - 1U;
+    TIM1->ARR = 0xFFFFU;
+    TIM1->CCMR2 = TIM_CCMR2_CC4S_0;
+    TIM1->EGR = TIM_EGR_UG;
+    TIM1->SR = 0;
+    DMA2_Stream4->CR = 0;
+    while (DMA2_Stream4->CR & DMA_SxCR_EN) {}
+    DMA2->HIFCR = DMA_HIFCR_CTCIF4 | DMA_HIFCR_CHTIF4 | DMA_HIFCR_CTEIF4 |
+                  DMA_HIFCR_CDMEIF4 | DMA_HIFCR_CFEIF4;
+    DMA2_Stream4->PAR = (uint32_t)&TIM1->CCR4;
+    DMA2_Stream4->M0AR = (uint32_t)edges;
+    DMA2_Stream4->NDTR = EDGE_COUNT;
+    DMA2_Stream4->FCR = 0;
+    DMA2_Stream4->CR = DMA_CHANNEL_6 | DMA_SxCR_PL_1 | DMA_SxCR_MSIZE_0 |
+                       DMA_SxCR_PSIZE_0 | DMA_SxCR_MINC | DMA_SxCR_CIRC | DMA_SxCR_EN;
+    TIM1->DIER = TIM_DIER_CC4DE;
+    TIM1->CR1 = TIM_CR1_CEN;
+    TIM1->CCER = TIM_CCER_CC4E | TIM_CCER_CC4P | TIM_CCER_CC4NP;
+
+    TIM7->PSC = 84U - 1U;
+    TIM7->ARR = POLL_US - 1U;
+    TIM7->EGR = TIM_EGR_UG;
+    TIM7->SR = 0;
+    TIM7->DIER = TIM_DIER_UIE;
+    HAL_NVIC_SetPriority(TIM7_IRQn, 5, 0);
+    HAL_NVIC_EnableIRQ(TIM7_IRQn);
+    TIM7->CR1 = TIM_CR1_CEN;
 }
 
-/**
-  * @brief          兼容旧调用: 解析已在接收中断中完成, 这里无需再做任何事
-  */
 void IMU_HIPNUC_update(void)
 {
+    /* 保留旧接口，接收由 TIM7 中断完成。 */
 }
 
-/**
-  * @brief          HIPNUC 任务 (预留, 接收/解析不依赖任务)
-  */
 void IMU_HIPNUC_task(void const *pvParameters)
 {
+    const volatile IMU_HIPNUC_data_t *imu = &imu_hipnuc_data;
+    uint32_t start = HAL_GetTick(), count = imu->frame_cnt;
     (void)pvParameters;
-
-    while (1)
+    for (;;)
     {
-        osDelay(100);
+        uint32_t now, frames, elapsed, hz;
+        osDelay(1000);
+        now = HAL_GetTick();
+        frames = imu->frame_cnt;
+        elapsed = now - start;
+        if (!elapsed) continue;
+        hz = ((frames - count) * 1000U + elapsed / 2U) / elapsed;
+        imu_hipnuc_data.measured_hz = hz;
+        imu_hipnuc_data.rate_ok = (hz * 100U >= HIPNUC_REFRESH_HZ * 95U &&
+                                   hz * 100U <= HIPNUC_REFRESH_HZ * 105U);
+        start = now;
+        count = frames;
     }
 }
 

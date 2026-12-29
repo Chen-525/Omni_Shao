@@ -41,7 +41,7 @@ void shoot_task(void const *argument)
             shoot_para.fric_motor_para[0].give_current, 
             shoot_para.fric_motor_para[1].give_current
             );
-				CAN_cmd_shoot(0, 0, 0);
+//				CAN_cmd_shoot(0, 0, 0);
         else
             CAN_cmd_shoot(0, 0, 0);
         vTaskDelay(3);

@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Keil: Build chassis_task",
+      "type": "process",
+      "command": "D:\\UV4\\UV4.exe",
+      "args": ["-b", "chassis_task.uvprojx", "-t", "chassis_task", "-o", "vscode-build.log"],
+      "options": { "cwd": "${workspaceFolder}\\MDK-ARM" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

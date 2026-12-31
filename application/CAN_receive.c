@@ -49,6 +49,28 @@ static CAN_TxHeaderTypeDef  chassis_tx_message;  //����֡���
 static uint8_t              chassis_can_send_data[8];//�ĸ�����洢
 static CAN_TxHeaderTypeDef  shoot_tx_message;
 static uint8_t              shoot_can_send_data[8];
+static CAN_TxHeaderTypeDef  vision_tx_message;
+static uint8_t              vision_can_send_data[8];
+
+vision_cmd_t vision_cmd;
+
+volatile uint32_t vision_watch_rx_count;
+volatile uint8_t  vision_watch_control;
+volatile uint8_t  vision_watch_shoot;
+volatile fp32     vision_watch_yaw;
+volatile fp32     vision_watch_pitch;
+volatile uint32_t vision_watch_last_rx_ms;
+
+uint8_t vision_cmd_is_fresh(void)
+{
+    return vision_cmd.last_rx_tick != 0U &&
+           (uint32_t)(HAL_GetTick() - vision_cmd.last_rx_tick) < 100U;
+}
+
+const vision_cmd_t *get_vision_cmd_point(void)
+{
+    return &vision_cmd;
+}
 
 	
 /**
@@ -113,12 +135,77 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)//CAN�жϻص�
         case CAN_FRIC_RIGHT:
           get_motor_measure(&motor_shoot[2], rx_data);
           break;
+        case CAN_VISION_CMD_ID:
+          vision_cmd.control = rx_data[0];
+          vision_cmd.shoot   = rx_data[1];
+          vision_cmd.yaw     = (fp32)(int16_t)(((uint16_t)rx_data[2] << 8) | rx_data[3]) / 1e4f;
+          vision_cmd.pitch   = (fp32)(int16_t)(((uint16_t)rx_data[4] << 8) | rx_data[5]) / 1e4f;
+          vision_cmd.horizon_distance =
+              (fp32)(int16_t)(((uint16_t)rx_data[6] << 8) | rx_data[7]) / 1e4f;
+          vision_cmd.last_rx_tick = HAL_GetTick();
+          ++vision_watch_rx_count;
+          vision_watch_control = vision_cmd.control;
+          vision_watch_shoot = vision_cmd.shoot;
+          vision_watch_yaw = vision_cmd.yaw;
+          vision_watch_pitch = vision_cmd.pitch;
+          vision_watch_last_rx_ms = vision_cmd.last_rx_tick;
+          break;
 				default:
 					break;
 			}
 		}
 
 	}
+}
+
+static void vision_tx_message_set(uint32_t std_id, uint8_t dlc)
+{
+    vision_tx_message.StdId = std_id;
+    vision_tx_message.IDE = CAN_ID_STD;
+    vision_tx_message.RTR = CAN_RTR_DATA;
+    vision_tx_message.DLC = dlc;
+}
+
+static void vision_tx_submit(void)
+{
+    uint32_t send_mail_box;
+    HAL_CAN_AddTxMessage(&VISION_CAN, &vision_tx_message,
+                         vision_can_send_data, &send_mail_box);
+}
+
+void CAN_cmd_vision_quat(const fp32 quat[4])
+{
+    int16_t x = (int16_t)(quat[1] * 1e4f);
+    int16_t y = (int16_t)(quat[2] * 1e4f);
+    int16_t z = (int16_t)(quat[3] * 1e4f);
+    int16_t w = (int16_t)(quat[0] * 1e4f);
+
+    vision_tx_message_set(CAN_VISION_QUAT_ID, 8U);
+    vision_can_send_data[0] = (uint8_t)((uint16_t)x >> 8);
+    vision_can_send_data[1] = (uint8_t)x;
+    vision_can_send_data[2] = (uint8_t)((uint16_t)y >> 8);
+    vision_can_send_data[3] = (uint8_t)y;
+    vision_can_send_data[4] = (uint8_t)((uint16_t)z >> 8);
+    vision_can_send_data[5] = (uint8_t)z;
+    vision_can_send_data[6] = (uint8_t)((uint16_t)w >> 8);
+    vision_can_send_data[7] = (uint8_t)w;
+    vision_tx_submit();
+}
+
+void CAN_cmd_vision_feedback(fp32 bullet_speed, uint8_t mode,
+                             uint8_t shoot_mode, fp32 ft_angle)
+{
+    int16_t bs = (int16_t)(bullet_speed * 1e2f);
+    int16_t ft = (int16_t)(ft_angle * 1e4f);
+
+    vision_tx_message_set(CAN_VISION_FEED_ID, 6U);
+    vision_can_send_data[0] = (uint8_t)((uint16_t)bs >> 8);
+    vision_can_send_data[1] = (uint8_t)bs;
+    vision_can_send_data[2] = mode;
+    vision_can_send_data[3] = shoot_mode;
+    vision_can_send_data[4] = (uint8_t)((uint16_t)ft >> 8);
+    vision_can_send_data[5] = (uint8_t)ft;
+    vision_tx_submit();
 }
 
 

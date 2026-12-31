@@ -1,7 +1,7 @@
 chassis_task\croutine.o: ../Middlewares/Third_Party/FreeRTOS/Source/croutine.c
 chassis_task\croutine.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-chassis_task\croutine.o: D:\stm32\ARM\ARMCC\Bin\..\include\stddef.h
-chassis_task\croutine.o: D:\stm32\ARM\ARMCC\Bin\..\include\stdint.h
+chassis_task\croutine.o: D:\ARM\v5\Bin\..\include\stddef.h
+chassis_task\croutine.o: D:\ARM\v5\Bin\..\include\stdint.h
 chassis_task\croutine.o: ../Inc/FreeRTOSConfig.h
 chassis_task\croutine.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 chassis_task\croutine.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h

@@ -4,8 +4,8 @@ chassis_task\led_flow_task.o: ..\application\struct_typedef.h
 chassis_task\led_flow_task.o: ../bsp/boards/bsp_led.h
 chassis_task\led_flow_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 chassis_task\led_flow_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-chassis_task\led_flow_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\stddef.h
-chassis_task\led_flow_task.o: D:\stm32\ARM\ARMCC\Bin\..\include\stdint.h
+chassis_task\led_flow_task.o: D:\ARM\v5\Bin\..\include\stddef.h
+chassis_task\led_flow_task.o: D:\ARM\v5\Bin\..\include\stdint.h
 chassis_task\led_flow_task.o: ../Inc/FreeRTOSConfig.h
 chassis_task\led_flow_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 chassis_task\led_flow_task.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h

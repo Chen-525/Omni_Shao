@@ -30,6 +30,6 @@ typedef __packed struct
 extern UART_HandleTypeDef huart1;
 void MX_USART1_UART_Init(void);
 void navigation_kalman_init(void);
-const navigation_data_t *get_navigation_point(void);
+const volatile navigation_data_t *get_navigation_point(void);
 
 #endif

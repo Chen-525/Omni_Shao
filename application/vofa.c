@@ -63,6 +63,7 @@ void vofa_yaw_sample(float actual, float target, float set, float rate,
     have_sample = 1;
 }
 
+extern void uart2_diag_poll(void);
 void vofa_task(void const *argument)
 {
     TickType_t wake;
@@ -71,11 +72,12 @@ void vofa_task(void const *argument)
     uint32_t frame;
     float data[23];
     (void)argument;
-    MX_USART1_UART_Init();  /* PA9 TX, 115200 8N1 */
+    MX_USART1_UART_Init();  /* UART2: PA9 TX / PB7 RX */
     wake = xTaskGetTickCount();
 
     for (;;)
     {
+        uart2_diag_poll();
         /* 读取期间若 TIM7 更新了 IMU 数据，则重新取样。 */
         do
         {

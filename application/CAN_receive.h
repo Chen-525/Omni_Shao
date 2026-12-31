@@ -63,6 +63,38 @@ typedef struct
     int16_t last_ecd;
 } motor_measure_t;
 
+/* Upper-computer vision link on CAN2. */
+#define VISION_CAN            hcan2
+#define CAN_VISION_CMD_ID     0x0ffU
+#define CAN_VISION_QUAT_ID    0x100U
+#define CAN_VISION_FEED_ID    0x101U
+
+typedef struct
+{
+    volatile uint8_t  control;
+    volatile uint8_t  shoot;
+    volatile fp32     yaw;
+    volatile fp32     pitch;
+    volatile fp32     horizon_distance;
+    volatile uint32_t last_rx_tick;
+} vision_cmd_t;
+
+/* Global so Keil Watch can inspect the received command without expanding
+ * a file-static structure. Scalar mirrors are provided below for convenience. */
+extern vision_cmd_t vision_cmd;
+extern volatile uint32_t vision_watch_rx_count;
+extern volatile uint8_t  vision_watch_control;
+extern volatile uint8_t  vision_watch_shoot;
+extern volatile fp32     vision_watch_yaw;
+extern volatile fp32     vision_watch_pitch;
+extern volatile uint32_t vision_watch_last_rx_ms;
+
+extern const vision_cmd_t *get_vision_cmd_point(void);
+extern uint8_t vision_cmd_is_fresh(void);
+extern void CAN_cmd_vision_quat(const fp32 quat[4]);
+extern void CAN_cmd_vision_feedback(fp32 bullet_speed, uint8_t mode,
+                                    uint8_t shoot_mode, fp32 ft_angle);
+
 
 /**
   * @brief          send control current of motor (0x205, 0x206, 0x207, 0x208)

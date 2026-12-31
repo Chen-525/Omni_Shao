@@ -4,7 +4,7 @@ shoot_para_t shoot_para;
 
 
 #define GIMBAL_FRIC_MOTOR_SPEED_KP			250.0f
-#define GIMBAL_FRIC_MOTOR_SPEED_KI			0.8f
+#define GIMBAL_FRIC_MOTOR_SPEED_KI			0.0f
 #define GIMBAL_FRIC_MOTOR_SPEED_KD			0.0f
 #define GIMBAL_FRIC_MOTOR_SPEED_MAX_OUT		30000.0f
 #define GIMBAL_FRIC_MOTOR_SPEED_MAX_IOUT	20.0f
@@ -15,7 +15,7 @@ shoot_para_t shoot_para;
 #define GIMBAL_TRIGGER_MOTOR_ANGLE_MAX_OUT		300.0f
 #define GIMBAL_TRIGGER_MOTOR_ANGLE_MAX_IOUT		0.0f
 
-#define GIMBAL_TRIGGER_MOTOR_SPEED_KP			8000.0f
+#define GIMBAL_TRIGGER_MOTOR_SPEED_KP			5000.0f
 #define GIMBAL_TRIGGER_MOTOR_SPEED_KI			0.0f
 #define GIMBAL_TRIGGER_MOTOR_SPEED_KD			0.0f
 #define GIMBAL_TRIGGER_MOTOR_SPEED_MAX_OUT		20000.0f
@@ -84,6 +84,17 @@ static void shoot_feed_back(shoot_para_t *shoot_feed_back_point)
 
 uint32_t trigger_start_ms,fric_start_ms;
 
+static uint8_t vision_auto_fire_requested(void)
+{
+    const vision_cmd_t *vision = get_vision_cmd_point();
+
+    /* Firing still requires the shoot switch to have enabled the friction
+     * wheels. Vision may only advance the trigger while aim assist owns YAW. */
+    return gimbal_aimbot_is_active() &&
+           vision_cmd_is_fresh() &&
+           vision->shoot != 0U;
+}
+
 
 static void shoot_state(shoot_para_t *shoot_state_point)
 {
@@ -110,7 +121,9 @@ static void shoot_state(shoot_para_t *shoot_state_point)
 						shoot_state_point->trigger_state = TRIGGER_WAIT;
             break;
             case TRIGGER_WAIT:
-            if(HAL_GetTick() - trigger_start_ms >= 1000 / SHOOT_FREQUENCY && shoot_state_point->shoot_remote_point->rc.ch[4] >= 550.0f)
+            if(HAL_GetTick() - trigger_start_ms >= 1000 / SHOOT_FREQUENCY &&
+               (shoot_state_point->shoot_remote_point->rc.ch[4] >= 550.0f ||
+                vision_auto_fire_requested()))
             {
                 shoot_state_point->trigger_state = TRIGGER_GO;
             }

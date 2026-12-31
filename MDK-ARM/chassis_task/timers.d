@@ -1,8 +1,8 @@
 chassis_task\timers.o: ../Middlewares/Third_Party/FreeRTOS/Source/timers.c
-chassis_task\timers.o: D:\stm32\ARM\ARMCC\Bin\..\include\stdlib.h
+chassis_task\timers.o: D:\ARM\v5\Bin\..\include\stdlib.h
 chassis_task\timers.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-chassis_task\timers.o: D:\stm32\ARM\ARMCC\Bin\..\include\stddef.h
-chassis_task\timers.o: D:\stm32\ARM\ARMCC\Bin\..\include\stdint.h
+chassis_task\timers.o: D:\ARM\v5\Bin\..\include\stddef.h
+chassis_task\timers.o: D:\ARM\v5\Bin\..\include\stdint.h
 chassis_task\timers.o: ../Inc/FreeRTOSConfig.h
 chassis_task\timers.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 chassis_task\timers.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h

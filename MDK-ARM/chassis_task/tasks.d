@@ -1,9 +1,9 @@
 chassis_task\tasks.o: ../Middlewares/Third_Party/FreeRTOS/Source/tasks.c
-chassis_task\tasks.o: D:\stm32\ARM\ARMCC\Bin\..\include\stdlib.h
-chassis_task\tasks.o: D:\stm32\ARM\ARMCC\Bin\..\include\string.h
+chassis_task\tasks.o: D:\ARM\v5\Bin\..\include\stdlib.h
+chassis_task\tasks.o: D:\ARM\v5\Bin\..\include\string.h
 chassis_task\tasks.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-chassis_task\tasks.o: D:\stm32\ARM\ARMCC\Bin\..\include\stddef.h
-chassis_task\tasks.o: D:\stm32\ARM\ARMCC\Bin\..\include\stdint.h
+chassis_task\tasks.o: D:\ARM\v5\Bin\..\include\stddef.h
+chassis_task\tasks.o: D:\ARM\v5\Bin\..\include\stdint.h
 chassis_task\tasks.o: ../Inc/FreeRTOSConfig.h
 chassis_task\tasks.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 chassis_task\tasks.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h

@@ -26,12 +26,15 @@
 
 
 #define YAW_SENSITIVITY				0.015f
-#define PITCH_SENSITIVITY			0.003f
+#define PITCH_SENSITIVITY			0.005f
 
 #define OVERSHOOT_DEAD_ZONE     0.00001f  //rad
 
 #define YAW_DIR               -1    //YAW转向方向
 #define PITCH_DIR             -1     //PITCH转向方向
+
+/* Aim assist uses the same 22 m/s projectile as this chassis version. */
+#define AIMBOT_BULLET_SPEED_DEFAULT  22.0f
 
 typedef enum
 {
@@ -90,6 +93,14 @@ typedef struct
 	pid_type_def			gimbal_pitch_motor_speed_pid;
 	pid_type_def			gimbal_pitch_motor_angle_pid;
 
+	/* Vision aim assist. Kept separate from the manual/YAW controller PIDs. */
+	uint8_t					aimbot_mode;
+	fp32					aimbot_target_yaw;
+	fp32					aimbot_target_pitch;
+	fp32					aimbot_target_ecd;
+	pid_type_def			aimbot_yaw_angle_pid;
+	pid_type_def			aimbot_yaw_speed_pid;
+
 }gimbal_para_t;
 
 void gimbal_task(void const * argument);
@@ -98,5 +109,6 @@ fp32 gimbal_zero_crossing_operation(fp32 ref, fp32 last_ref, fp32 *angle_accumul
 gimbal_para_t *get_gimbal_para_point(void);
 uint8_t get_gimbal_mode(void);
 fp32 get_gimbal_yaw_err_angle(void);
+uint8_t gimbal_aimbot_is_active(void);
 
 #endif

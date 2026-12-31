@@ -1,8 +1,8 @@
 chassis_task\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/event_groups.c
-chassis_task\event_groups.o: D:\stm32\ARM\ARMCC\Bin\..\include\stdlib.h
+chassis_task\event_groups.o: D:\ARM\v5\Bin\..\include\stdlib.h
 chassis_task\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/FreeRTOS.h
-chassis_task\event_groups.o: D:\stm32\ARM\ARMCC\Bin\..\include\stddef.h
-chassis_task\event_groups.o: D:\stm32\ARM\ARMCC\Bin\..\include\stdint.h
+chassis_task\event_groups.o: D:\ARM\v5\Bin\..\include\stddef.h
+chassis_task\event_groups.o: D:\ARM\v5\Bin\..\include\stdint.h
 chassis_task\event_groups.o: ../Inc/FreeRTOSConfig.h
 chassis_task\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/projdefs.h
 chassis_task\event_groups.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/portable.h

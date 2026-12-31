@@ -1,6 +1,6 @@
 chassis_task\vofa.o: ..\application\vofa.c
 chassis_task\vofa.o: ..\application\vofa.h
-chassis_task\vofa.o: D:\stm32\ARM\ARMCC\Bin\..\include\stdint.h
+chassis_task\vofa.o: D:\ARM\v5\Bin\..\include\stdint.h
 chassis_task\vofa.o: ../Inc/usart.h
 chassis_task\vofa.o: ../Inc/main.h
 chassis_task\vofa.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
@@ -17,7 +17,7 @@ chassis_task\vofa.o: ../Drivers/CMSIS/Include/mpu_armv7.h
 chassis_task\vofa.o: ../Drivers/CMSIS/Device/ST/STM32F4xx/Include/system_stm32f4xx.h
 chassis_task\vofa.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 chassis_task\vofa.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/Legacy/stm32_hal_legacy.h
-chassis_task\vofa.o: D:\stm32\ARM\ARMCC\Bin\..\include\stddef.h
+chassis_task\vofa.o: D:\ARM\v5\Bin\..\include\stddef.h
 chassis_task\vofa.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_rcc_ex.h
 chassis_task\vofa.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_exti.h
 chassis_task\vofa.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h
@@ -52,7 +52,7 @@ chassis_task\vofa.o: ../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/AR
 chassis_task\vofa.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/mpu_wrappers.h
 chassis_task\vofa.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/task.h
 chassis_task\vofa.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/list.h
-chassis_task\vofa.o: D:\stm32\ARM\ARMCC\Bin\..\include\string.h
+chassis_task\vofa.o: D:\ARM\v5\Bin\..\include\string.h
 chassis_task\vofa.o: ..\application\gimbal_task.h
 chassis_task\vofa.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.h
 chassis_task\vofa.o: ../Middlewares/Third_Party/FreeRTOS/Source/include/timers.h
@@ -67,4 +67,4 @@ chassis_task\vofa.o: ..\application\INS_task.h
 chassis_task\vofa.o: ../components/algorithm/user_lib.h
 chassis_task\vofa.o: ../components/algorithm/Include/arm_math.h
 chassis_task\vofa.o: ../Drivers/CMSIS/Include/core_cm4.h
-chassis_task\vofa.o: D:\stm32\ARM\ARMCC\Bin\..\include\math.h
+chassis_task\vofa.o: D:\ARM\v5\Bin\..\include\math.h

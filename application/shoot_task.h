@@ -15,14 +15,14 @@
 
 #define FRIC_RADIUS							0.03f		//m
 #define BULLET_RADIUS						0.008f		//m
-#define BULLET_SPEED						22.0f		//m/s
+#define BULLET_SPEED						25.0f		//m/s
 
 #define FRIC_RATE							(BULLET_SPEED/(FRIC_RADIUS+BULLET_RADIUS))		//rad/s
 
 #define TRIGGER_CELL                8
 
 #define FRIC_ON_MS				500     //ms
-#define SHOOT_FREQUENCY			10     //HZ
+#define SHOOT_FREQUENCY			15     //HZ
 
 typedef enum
 {

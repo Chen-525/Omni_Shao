@@ -19,6 +19,13 @@
 #define    CHASSIS_FOLLOW_YAW_PID_MAX_OUT			5.0f
 #define    CHASSIS_FOLLOW_YAW_PID_MAX_IOUT		0.0f
 
+/* Proven Omni_Base_Nav body-twist to wheel mapping. */
+#define NAV_LEVER_M          0.240f
+#define NAV_LATERAL_SIGN     (-1.0f)
+#define NAV_TURN_SIGN        (-1.0f)
+/* Set to -1 if a positive physical gimbal YAW angle rotates radar X/Y CCW. */
+#define NAV_GIMBAL_SIGN      (+1.0f)
+
 
 chassis_move_t chassis_move; 
 kalman_1d_t kf_vx, kf_vy, kf_wz;
@@ -118,16 +125,11 @@ static void chassis_move_normal(chassis_move_t *chassis_move_normal)
 	chassis_move_normal->wz = 0;
 }
 
-fp32 speed_limit = 5000;
-	
 static void chassis_move_navigation(chassis_move_t *chassis_move_navigation)
 {
-
-	speed_limit += chassis_move_navigation->chassis_RC->rc.ch[1] * 0.0008;
-	chassis_move_navigation->vx = chassis_move_navigation->chassis_navigation_data->vx * speed_limit;
-		chassis_move_navigation->vy = -chassis_move_navigation->chassis_navigation_data->vy * speed_limit;
-	chassis_move_navigation->wz = chassis_move_navigation->chassis_navigation_data->wz * speed_limit;
-	
+	chassis_move_navigation->vx = chassis_move_navigation->chassis_navigation_data->vx;
+	chassis_move_navigation->vy = chassis_move_navigation->chassis_navigation_data->vy;
+	chassis_move_navigation->wz = chassis_move_navigation->chassis_navigation_data->wz;
 }
 
 void chassis_set_mode_no_move(chassis_move_t *chassis_set_mode_no_move_point)
@@ -183,6 +185,42 @@ static void chassis_set_ctrl(chassis_move_t *chassis_set_ctrl)
 
 static void chassis_control_loop(chassis_move_t *chassis_control_loop)
 {
+    if (chassis_control_loop->chassis_mode == CHASSIS_NAVIGATION)
+    {
+        fp32 theta = NAV_GIMBAL_SIGN *
+                     chassis_control_loop->gimbal_para_point->gimbal_yaw_motor.angle;
+        fp32 c = cosf(theta);
+        fp32 s = sinf(theta);
+        fp32 vx = chassis_control_loop->vx;
+        fp32 vy = chassis_control_loop->vy;
+        /* Nav2 velocities are expressed in the radar/gimbal frame. Rotate the
+         * translation into the chassis frame; rotation about Z is unchanged. */
+        fp32 chassis_vx = c * vx - s * vy;
+        fp32 chassis_vy = s * vx + c * vy;
+        fp32 x = chassis_vx;
+        fp32 y = chassis_vy * NAV_LATERAL_SIGN;
+        fp32 w = NAV_TURN_SIGN * chassis_control_loop->wz * NAV_LEVER_M;
+        fp32 t[4];
+        uint8_t i;
+
+        /* Direct feed-forward plus proportional wheel-current law, identical
+         * to the navigation base that has already been verified on hardware. */
+        t[0] = (x + y) * 0.70710678f + w;
+        t[1] = (-x + y) * 0.70710678f + w;
+        t[2] = -t[0] + 2.0f * w;
+        t[3] = -t[1] + 2.0f * w;
+        for (i = 0U; i < 4U; ++i)
+        {
+            fp32 current = 8000.0f * (t[i] - chassis_control_loop->motor_chassis[i].speed);
+            if (current >= 32767.0f)
+                current = 32767.0f;
+            else if (current <= -32768.0f)
+                current = -32768.0f;
+            chassis_control_loop->motor_chassis[i].speed_set = t[i];
+            chassis_control_loop->motor_chassis[i].give_current = (int16_t)current;
+        }
+        return;
+    }
 
     if (chassis_control_loop->chassis_mode == CHASSIS_NORMAL_MOVE)
     {

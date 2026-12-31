@@ -3,129 +3,116 @@
 #include "crc8_crc16.h"
 #include <string.h>
 
-uint16_t RxCounter = 0;
-uint8_t rxd_state;
-//uint8_t navigation_tx_buffer[28];	
-uint8_t navigation_rx_buffer[15];	
-uint8_t rx_data;
+/* C-board front panel UART2 = USART1. Receives the same 15-byte navigation
+ * frame as Omni_Base_Nav: A5, float vx/vy/wz (little endian), CRC16. */
 UART_HandleTypeDef huart1;
-navigation_data_t navigation_data;
+static volatile navigation_data_t navigation_data;
+const volatile navigation_data_t *get_navigation_point(void) { return &navigation_data; }
 
+typedef struct {
+    uint32_t rx_bytes, valid_frames, crc_errors, uart_errors, last_valid_ms;
+    uint32_t online;
+} rx_diag_t;
+volatile rx_diag_t uart2_diag;
+static uint8_t frame[15];
+static unsigned used;
+
+static uint8_t finite_float(uint32_t bits)
+{
+    return (bits & 0x7f800000U) != 0x7f800000U;
+}
 
 void kalman_init(kalman_1d_t *kf, float Q, float R)
 {
-      kf->x = 0.0f;
-      kf->P = 1.0f;      // ��ʼ��ȷ���ȣ�����һ�������������
-      kf->Q = Q;
-      kf->R = R;
-      kf->K = 0.0f;
+    kf->x = 0.0f; kf->P = 1.0f; kf->Q = Q; kf->R = R; kf->K = 0.0f;
 }
-	
-	
 float kalman_update(kalman_1d_t *kf, float measurement)
 {
-      // ---- Ԥ�� ----
-      // ����ģ��: x(k|k-1) = x(k-1|k-1)��P(k|k-1) = P(k-1|k-1) + Q
-      kf->P += kf->Q;
-
-      // ---- ���� ----
-      // K = P / (P + R)
-      // x = x + K * (z - x)
-      // P = (1 - K) * P
-      kf->K = kf->P / (kf->P + kf->R);
-      kf->x += kf->K * (measurement - kf->x);
-      kf->P *= (1.0f - kf->K);
-
-      return kf->x;
+    kf->P += kf->Q;
+    kf->K = kf->P / (kf->P + kf->R);
+    kf->x += kf->K * (measurement - kf->x);
+    kf->P *= 1.0f - kf->K;
+    return kf->x;
 }
 
-	void MX_USART1_UART_Init(void)
+static void observe_byte(uint8_t b)
 {
-
-  /* USER CODE BEGIN USART1_Init 0 */
-  GPIO_InitTypeDef gpio = {0};
-  __HAL_RCC_GPIOA_CLK_ENABLE();
-  __HAL_RCC_USART1_CLK_ENABLE();
-  gpio.Pin = GPIO_PIN_9;
-  gpio.Mode = GPIO_MODE_AF_PP;
-  gpio.Pull = GPIO_PULLUP;
-  gpio.Speed = GPIO_SPEED_FREQ_HIGH;
-  gpio.Alternate = GPIO_AF7_USART1;
-  HAL_GPIO_Init(GPIOA, &gpio);
-
-  /* USER CODE END USART1_Init 0 */
-
-  /* USER CODE BEGIN USART1_Init 1 */
-
-  /* USER CODE END USART1_Init 1 */
-  huart1.Instance = USART1;
-  huart1.Init.BaudRate = 115200;
-  huart1.Init.WordLength = UART_WORDLENGTH_8B;
-  huart1.Init.StopBits = UART_STOPBITS_1;
-  huart1.Init.Parity = UART_PARITY_NONE;
-  huart1.Init.Mode = UART_MODE_TX;
-  huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
-  huart1.Init.OverSampling = UART_OVERSAMPLING_16;
-  if (HAL_UART_Init(&huart1) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN USART1_Init 2 */
-  /* VOFA+ uses TX only. Leave navigation reception disabled. */
-  /* USER CODE END USART1_Init 2 */
-
-}
-
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
-{
-	if(huart->Instance == USART1)
-	{
-		
-			HAL_UART_Receive_IT(&huart1, (uint8_t *)&rx_data, 1);//??????,??????
-    switch(rxd_state)
-    {
-      case 0:
-      {
-        if(rx_data == 0xA5)   //??
-        {
-            RxCounter = 0; // ?? RxCounter ? 0
-            rxd_state = 1;
-            navigation_rx_buffer[RxCounter]=rx_data;
-					  
-            RxCounter++;
+    unsigned i;
+    ++uart2_diag.rx_bytes;
+    if (!used && b != 0xA5U) return;
+    frame[used++] = b;
+    if (used != sizeof(frame)) return;
+    if (verify_CRC16_check_sum(frame, sizeof(frame))) {
+        uint32_t vx_bits, vy_bits, wz_bits;
+        memcpy(&vx_bits, frame + 1, 4);
+        memcpy(&vy_bits, frame + 5, 4);
+        memcpy(&wz_bits, frame + 9, 4);
+        uart2_diag.last_valid_ms = HAL_GetTick();
+        ++uart2_diag.valid_frames;
+        uart2_diag.online = 1U;
+        if (finite_float(vx_bits) && finite_float(vy_bits) && finite_float(wz_bits)) {
+            memcpy((void *)&navigation_data.vx, &vx_bits, 4);
+            memcpy((void *)&navigation_data.vy, &vy_bits, 4);
+            memcpy((void *)&navigation_data.wz, &wz_bits, 4);
+            navigation_data.head = 0xA5U;
+            navigation_data.checksum = (uint16_t)frame[13] | ((uint16_t)frame[14] << 8);
         }
-        break;
-      }
-      case 1:
-      {
-        if(rx_data == 0xA5)   //??????0xA5,??????
-        {
-            rxd_state = 0;
-//            memset(&aimbot.Vision_Rx_Data, 0, sizeof(aimbot.Vision_Rx_Data)); //??????
-            break;
-        }
-        navigation_rx_buffer[RxCounter]=rx_data;
-        RxCounter++;
-        if(RxCounter==sizeof(navigation_data))  //??
-            rxd_state = 2;
-        break;
-      }
-      case 2:
-      {
-        if(verify_CRC16_check_sum((uint8_t *)&navigation_rx_buffer, sizeof(navigation_rx_buffer)) == 1)
-        {
-          memcpy(&navigation_data, navigation_rx_buffer, sizeof(navigation_rx_buffer));
-//		  aimbot_mode_set(0);
-        }
-        rxd_state = 0;
-        break;
-      }
+        used = 0;
+        return;
     }
-		
-	}
+    ++uart2_diag.crc_errors;
+    for (i = 1; i < sizeof(frame) && frame[i] != 0xA5U; ++i) {}
+    used = sizeof(frame) - i;
+    if (used) memmove(frame, frame + i, used);
 }
 
-const navigation_data_t *get_navigation_point(void)
+/* Direct SR/DR receive only; VOFA uses HAL polling TX, never HAL RX. */
+void USART1_IRQHandler(void)
 {
-	return &navigation_data;
+    uint32_t sr = USART1->SR;
+    const uint32_t errors = USART_SR_ORE | USART_SR_NE | USART_SR_FE | USART_SR_PE;
+    if (sr & (USART_SR_RXNE | errors)) {
+        uint8_t b = (uint8_t)USART1->DR;
+        if (sr & errors) {
+            ++uart2_diag.uart_errors;
+            used = 0;
+        } else observe_byte(b);
+    }
+}
+
+void uart2_diag_poll(void)
+{
+    uint32_t mask = __get_PRIMASK();
+    __disable_irq();
+    if (HAL_GetTick() - uart2_diag.last_valid_ms >= 500U) uart2_diag.online = 0U;
+    __set_PRIMASK(mask);
+}
+
+void MX_USART1_UART_Init(void)
+{
+    GPIO_InitTypeDef gpio = {0};
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    __HAL_RCC_USART1_CLK_ENABLE();
+    gpio.Mode = GPIO_MODE_AF_PP;
+    gpio.Pull = GPIO_PULLUP;
+    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    gpio.Alternate = GPIO_AF7_USART1;
+    gpio.Pin = GPIO_PIN_9;
+    HAL_GPIO_Init(GPIOA, &gpio);
+    gpio.Pin = GPIO_PIN_7;
+    HAL_GPIO_Init(GPIOB, &gpio);
+    huart1.Instance = USART1;
+    huart1.Init.BaudRate = 115200;
+    huart1.Init.WordLength = UART_WORDLENGTH_8B;
+    huart1.Init.StopBits = UART_STOPBITS_1;
+    huart1.Init.Parity = UART_PARITY_NONE;
+    huart1.Init.Mode = UART_MODE_TX_RX;
+    huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+    huart1.Init.OverSampling = UART_OVERSAMPLING_16;
+    if (HAL_UART_Init(&huart1) != HAL_OK) { Error_Handler(); return; }
+    __HAL_UART_CLEAR_OREFLAG(&huart1);
+    HAL_NVIC_SetPriority(USART1_IRQn, 10, 0);
+    HAL_NVIC_EnableIRQ(USART1_IRQn);
+    __HAL_UART_ENABLE_IT(&huart1, UART_IT_RXNE);
 }

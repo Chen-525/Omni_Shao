@@ -263,6 +263,7 @@ void gimbal_task(void const *argument)
         {
             CAN_cmd_gimbal_yaw(gimbal_para.gimbal_yaw_motor.give_current);
 					CAN_cmd_gimbal_pitch(0);
+//					CAN_cmd_gimbal_pitch(gimbal_para.gimbal_pitch_motor.give_current);
 //				
         }
         else
